@@ -1,0 +1,15 @@
+{
+  "protocol": "known_data_v2",
+  "notebooks": [
+    "01_DataAudit_Cleaning.ipynb",
+    "02_Stage1_Synthesis.ipynb",
+    "03_MultiDomain_Baselines.ipynb"
+  ],
+  "independent_generation_repeats": 1,
+  "limitations": [
+    "single generator seed",
+    "empirical constraints are assumptions",
+    "does not validate new product interest"
+  ],
+  "legacy_artifacts_overwritten": false
+}

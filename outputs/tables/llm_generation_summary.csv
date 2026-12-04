@@ -1,0 +1,19 @@
+Domain,Model_Key,Model_Label,Ecosystem,Regime,Target_Rows,Valid_Rows,Schema_Compliance_%,Post_Curation_Rows
+marketing,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r1_zeroshot,120,148,100.0,148
+marketing,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r2_fewshot,150,146,97.3,146
+marketing,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r1_zeroshot,120,139,100.0,139
+marketing,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r2_fewshot,150,295,100.0,198
+marketing,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r1_zeroshot,120,122,100.0,122
+marketing,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r2_fewshot,150,93,62.0,93
+framingham,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r1_zeroshot,120,340,100.0,340
+framingham,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r2_fewshot,150,146,97.3,146
+framingham,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r1_zeroshot,120,50,41.7,50
+framingham,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r2_fewshot,150,465,100.0,230
+framingham,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r1_zeroshot,120,120,100.0,120
+framingham,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r2_fewshot,150,150,100.0,150
+airline,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r1_zeroshot,120,385,100.0,385
+airline,nemotron_ultra_550b,Nemotron-3-Ultra-550B (NVIDIA),US Frontier MoE (550B/55B),r2_fewshot,150,146,97.3,146
+airline,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r1_zeroshot,120,3,2.5,3
+airline,nemotron_3_5_light,Nemotron-3.5-Lightning (NVIDIA),US High-Speed Model,r2_fewshot,150,136,90.7,129
+airline,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r1_zeroshot,120,120,100.0,120
+airline,ernie_5_5_flash,ERNIE-5.5-Flash (Baidu),Chinese Frontier / Baidu,r2_fewshot,150,150,100.0,150

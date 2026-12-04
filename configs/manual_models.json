@@ -1,0 +1,11 @@
+{
+  "collection_method": "manual_chat",
+  "note": "Requested labels are not API identifiers. Record the actual selected model/version and effort for every response. Chat and API experiments must be reported separately.",
+  "candidates": [
+    {"label": "GPT-6.2 Astra", "surface": "Codex", "requested_effort": "highest available", "access_verified_in_user_account": false},
+    {"label": "Gemini 4 Carbon", "surface": "Gemini", "requested_effort": "High", "access_verified_in_user_account": false},
+    {"label": "Claude Fable 5.2", "surface": "Claude", "requested_effort": "highest available", "access_verified_in_user_account": false},
+    {"label": "Kimi", "version": "user to select", "access_verified_in_user_account": false},
+    {"label": "Qwen", "version": "user to select", "access_verified_in_user_account": false}
+  ]
+}

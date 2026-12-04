@@ -1,0 +1,281 @@
+{
+  "marketing": {
+    "Education": {
+      "categories": [
+        "Graduation",
+        "PhD",
+        "Master",
+        "2n Cycle",
+        "Basic"
+      ]
+    },
+    "Marital_Status": {
+      "categories": [
+        "Married",
+        "Together",
+        "Single",
+        "Divorced",
+        "Widow"
+      ]
+    },
+    "Age": {
+      "min": 18,
+      "max": 75,
+      "integer": true
+    },
+    "Income": {
+      "min": 5000,
+      "max": 165000,
+      "integer": false
+    },
+    "Kidhome": {
+      "min": 0,
+      "max": 2,
+      "integer": true
+    },
+    "Teenhome": {
+      "min": 0,
+      "max": 2,
+      "integer": true
+    },
+    "Recency": {
+      "min": 0,
+      "max": 99,
+      "integer": true
+    },
+    "MntWines": {
+      "min": 0,
+      "max": 1493,
+      "integer": true
+    },
+    "MntFruits": {
+      "min": 0,
+      "max": 199,
+      "integer": true
+    },
+    "MntMeatProducts": {
+      "min": 0,
+      "max": 1725,
+      "integer": true
+    },
+    "MntFishProducts": {
+      "min": 0,
+      "max": 259,
+      "integer": true
+    },
+    "MntSweetProducts": {
+      "min": 0,
+      "max": 262,
+      "integer": true
+    },
+    "MntGoldProds": {
+      "min": 0,
+      "max": 321,
+      "integer": true
+    },
+    "NumDealsPurchases": {
+      "min": 0,
+      "max": 15,
+      "integer": true
+    },
+    "NumWebPurchases": {
+      "min": 0,
+      "max": 27,
+      "integer": true
+    },
+    "NumCatalogPurchases": {
+      "min": 0,
+      "max": 28,
+      "integer": true
+    },
+    "NumStorePurchases": {
+      "min": 0,
+      "max": 13,
+      "integer": true
+    },
+    "NumWebVisitsMonth": {
+      "min": 0,
+      "max": 20,
+      "integer": true
+    },
+    "Response": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    }
+  },
+  "framingham": {
+    "male": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "age": {
+      "min": 32,
+      "max": 70,
+      "integer": true
+    },
+    "education": {
+      "min": 1,
+      "max": 4,
+      "integer": true
+    },
+    "currentSmoker": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "cigsPerDay": {
+      "min": 0,
+      "max": 70,
+      "integer": true
+    },
+    "BPMeds": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "prevalentStroke": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "prevalentHyp": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "diabetes": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    },
+    "totChol": {
+      "min": 113,
+      "max": 600,
+      "integer": true
+    },
+    "sysBP": {
+      "min": 83,
+      "max": 295,
+      "integer": false
+    },
+    "diaBP": {
+      "min": 48,
+      "max": 142,
+      "integer": false
+    },
+    "BMI": {
+      "min": 15.5,
+      "max": 56.8,
+      "integer": false
+    },
+    "heartRate": {
+      "min": 44,
+      "max": 143,
+      "integer": true
+    },
+    "glucose": {
+      "min": 40,
+      "max": 394,
+      "integer": true
+    },
+    "TenYearCHD": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    }
+  },
+  "airline": {
+    "Gender": {
+      "categories": [
+        "Male",
+        "Female"
+      ]
+    },
+    "Customer Type": {
+      "categories": [
+        "Loyal Customer",
+        "disloyal Customer"
+      ]
+    },
+    "Type of Travel": {
+      "categories": [
+        "Business travel",
+        "Personal Travel"
+      ]
+    },
+    "Class": {
+      "categories": [
+        "Business",
+        "Eco",
+        "Eco Plus"
+      ]
+    },
+    "Age": {
+      "min": 7,
+      "max": 85,
+      "integer": true
+    },
+    "Flight Distance": {
+      "min": 31,
+      "max": 4983,
+      "integer": true
+    },
+    "Inflight wifi service": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Ease of Online booking": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Food and drink": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Online boarding": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Seat comfort": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Inflight entertainment": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "On-board service": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Cleanliness": {
+      "min": 0,
+      "max": 5,
+      "integer": true
+    },
+    "Departure Delay in Minutes": {
+      "min": 0,
+      "max": 600,
+      "integer": true
+    },
+    "Arrival Delay in Minutes": {
+      "min": 0,
+      "max": 600,
+      "integer": true
+    },
+    "Satisfied": {
+      "min": 0,
+      "max": 1,
+      "integer": true
+    }
+  }
+}

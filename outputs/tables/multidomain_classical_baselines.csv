@@ -1,0 +1,16 @@
+Domain,Model (N=300),Full Ceiling AUC,1D KS (↑),1D TVD (↑),2D Corr Err (↓),Var Ratio (~1.0),Invariant Viol % (↓),Prev Err % (↓),TSTR AUC (↑),Brier (↓),AUC Ret %
+1. Marketing (Retail),Real Oracle (N=300),0.874,0.962,0.954,0.8,0.97,0.0,0.92,0.809,0.117,92.5
+1. Marketing (Retail),Naive Independent,0.874,0.965,0.917,7.15,0.97,7.0,1.92,0.616,0.131,70.5
+1. Marketing (Retail),Gaussian Copula,0.874,0.96,0.95,2.0,1.0,1.67,0.92,0.651,0.129,74.5
+1. Marketing (Retail),Bayesian Network,0.874,0.969,0.962,2.07,1.0,0.0,0.59,0.696,0.123,79.6
+1. Marketing (Retail),Deep TVAE,0.874,0.908,0.898,1.81,0.88,0.33,0.08,0.755,0.13,86.4
+2. Framingham (Clinical),Real Oracle (N=300),0.726,0.972,-,0.93,1.0,0.0,4.91,0.609,0.13,83.9
+2. Framingham (Clinical),Naive Independent,0.726,0.972,-,3.16,1.03,50.33,0.58,0.386,0.155,53.2
+2. Framingham (Clinical),Gaussian Copula,0.726,0.966,-,1.37,1.01,26.0,2.58,0.627,0.125,86.3
+2. Framingham (Clinical),Bayesian Network,0.726,0.973,-,1.21,1.01,18.0,0.76,0.643,0.133,88.5
+2. Framingham (Clinical),Deep TVAE,0.726,0.941,-,1.91,0.87,10.0,2.24,0.598,0.13,82.4
+3. Airline (Likert Survey),Real Oracle (N=300),0.935,0.969,0.968,0.64,1.01,0.0,0.03,0.931,0.1,99.6
+3. Airline (Likert Survey),Naive Independent,0.935,0.963,0.978,3.49,0.98,5.0,0.63,0.517,0.264,55.3
+3. Airline (Likert Survey),Gaussian Copula,0.935,0.96,0.97,1.11,1.02,5.0,5.63,0.906,0.131,96.8
+3. Airline (Likert Survey),Bayesian Network,0.935,0.967,0.971,1.18,1.06,3.33,1.37,0.881,0.139,94.2
+3. Airline (Likert Survey),Deep TVAE,0.935,0.84,0.97,1.18,1.23,4.0,2.03,0.888,0.129,94.9

@@ -1,0 +1,4 @@
+Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied
+Female,disloyal Customer,Personal Travel,Eco,29,187,3,3,2,2,2,2,2,3,10,22,0
+Male,Loyal Customer,Business travel,Business,48,1240,5,5,4,4,5,4,5,5,15,18,1
+Male,Loyal Customer,Business travel,Business,61,2100,5,5,5,5,5,5,5,5,20,30,1

@@ -1,0 +1,121 @@
+Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied
+Male,Loyal Customer,Business travel,Business,43,3421,4,4,4,4,5,4,5,5,12,8,1
+Female,disloyal Customer,Personal Travel,Eco,27,1847,2,3,3,3,3,2,4,3,0,0,0
+Male,Loyal Customer,Personal Travel,Eco Plus,56,2213,3,4,4,4,4,3,4,4,145,138,1
+Female,Loyal Customer,Business travel,Business,34,4983,5,5,5,5,5,5,5,5,5,3,1
+Male,disloyal Customer,Business travel,Eco,29,562,1,2,2,2,2,0,3,2,320,315,0
+Female,Loyal Customer,Personal Travel,Eco,41,1290,4,4,4,3,4,3,4,4,22,15,1
+Male,Loyal Customer,Personal Travel,Eco Plus,63,2874,3,3,3,4,4,3,4,5,78,70,1
+Female,disloyal Customer,Personal Travel,Eco,19,418,2,2,3,2,3,0,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Business,50,3654,4,5,4,4,5,4,5,5,8,5,1
+Female,Loyal Customer,Business travel,Eco,38,987,3,4,3,4,4,2,4,4,210,201,1
+Male,disloyal Customer,Personal Travel,Eco,24,1533,2,3,2,3,3,2,3,3,45,40,0
+Female,Loyal Customer,Personal Travel,Eco Plus,72,2560,4,4,4,4,4,4,4,5,15,10,1
+Male,Loyal Customer,Business travel,Business,45,4120,5,4,5,5,5,5,5,4,6,4,1
+Female,disloyal Customer,Personal Travel,Eco,33,760,3,3,3,3,3,0,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Eco,58,2045,4,4,4,3,4,3,4,4,95,88,1
+Female,Loyal Customer,Business travel,Eco Plus,31,3312,3,4,4,4,4,3,4,4,30,25,1
+Male,disloyal Customer,Business travel,Eco,47,1102,2,2,2,3,3,1,3,2,180,175,0
+Female,Loyal Customer,Personal Travel,Business,26,2789,4,5,4,4,5,4,5,5,10,7,1
+Male,Loyal Customer,Personal Travel,Eco,67,1876,3,4,3,3,4,3,4,4,55,50,1
+Female,disloyal Customer,Personal Travel,Eco,22,534,1,2,2,2,2,0,2,3,0,0,0
+Male,Loyal Customer,Business travel,Business,52,4567,5,5,4,5,5,5,5,5,18,14,1
+Female,Loyal Customer,Business travel,Eco,36,1345,4,4,4,4,4,3,4,4,25,20,1
+Male,disloyal Customer,Personal Travel,Eco Plus,44,2678,3,3,3,3,4,3,3,4,130,125,0
+Female,Loyal Customer,Personal Travel,Eco,29,890,4,4,4,3,4,3,4,4,5,3,1
+Male,Loyal Customer,Business travel,Business,61,3945,4,5,5,4,5,4,5,5,40,35,1
+Female,disloyal Customer,Personal Travel,Eco,38,1567,2,3,3,3,3,2,3,3,75,70,0
+Male,Loyal Customer,Personal Travel,Eco Plus,49,2234,3,4,4,4,4,3,4,4,110,102,1
+Female,Loyal Customer,Business travel,Eco,33,678,4,4,4,4,4,3,4,4,0,0,1
+Male,disloyal Customer,Personal Travel,Business,28,3120,3,4,4,4,4,3,4,4,220,210,0
+Female,Loyal Customer,Personal Travel,Eco,55,1743,4,4,3,3,4,3,4,4,35,28,1
+Male,Loyal Customer,Business travel,Eco Plus,42,2987,3,4,4,4,4,3,4,4,60,52,1
+Female,disloyal Customer,Personal Travel,Eco,23,445,1,2,2,2,2,0,3,2,0,0,0
+Male,Loyal Customer,Personal Travel,Business,58,4234,4,5,5,4,5,4,5,5,12,9,1
+Female,Loyal Customer,Business travel,Eco,37,1456,4,4,3,4,4,3,4,4,88,80,1
+Male,disloyal Customer,Personal Travel,Eco,31,912,3,3,3,3,3,0,3,3,15,10,0
+Female,Loyal Customer,Personal Travel,Eco Plus,64,2145,4,4,4,4,4,4,4,5,48,42,1
+Male,Loyal Customer,Business travel,Business,46,3678,5,5,5,5,5,5,5,5,2,1,1
+Female,disloyal Customer,Personal Travel,Eco,26,1234,2,3,2,3,3,1,3,3,480,472,0
+Male,Loyal Customer,Personal Travel,Eco,53,2456,4,4,4,3,4,3,4,4,100,92,1
+Female,Loyal Customer,Business travel,Eco Plus,35,1867,3,4,4,4,4,3,4,4,70,63,1
+Male,disloyal Customer,Personal Travel,Eco,48,1102,2,2,3,2,3,2,3,3,45,40,0
+Female,Loyal Customer,Personal Travel,Business,30,4789,4,5,4,4,5,4,5,5,20,16,1
+Male,Loyal Customer,Business travel,Eco,57,2634,4,4,4,4,4,3,4,4,130,120,1
+Female,disloyal Customer,Personal Travel,Eco,21,567,1,2,2,2,2,0,2,3,0,0,0
+Male,Loyal Customer,Personal Travel,Eco Plus,66,3012,3,4,4,3,4,3,4,4,85,78,1
+Female,Loyal Customer,Business travel,Eco,39,1543,4,4,4,4,4,3,4,4,10,7,1
+Male,disloyal Customer,Personal Travel,Business,34,2789,3,4,3,4,4,3,4,4,165,158,0
+Female,Loyal Customer,Personal Travel,Eco,51,1345,4,4,4,3,4,3,4,5,55,50,1
+Male,Loyal Customer,Business travel,Eco Plus,44,2234,4,4,4,4,4,4,4,4,28,22,1
+Female,disloyal Customer,Personal Travel,Eco,25,678,2,3,3,3,3,0,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Business,60,4123,5,5,5,4,5,5,5,5,8,6,1
+Female,Loyal Customer,Business travel,Eco,32,1678,4,4,3,4,4,3,4,4,120,112,1
+Male,disloyal Customer,Personal Travel,Eco Plus,41,2345,3,3,3,3,4,3,3,4,200,192,0
+Female,Loyal Customer,Personal Travel,Eco,28,890,4,4,4,3,4,3,4,4,5,3,1
+Male,Loyal Customer,Business travel,Business,47,3567,4,5,4,5,5,4,5,5,15,12,1
+Female,disloyal Customer,Personal Travel,Eco,36,1234,2,2,2,3,3,2,3,3,340,330,0
+Male,Loyal Customer,Personal Travel,Eco,54,2678,4,4,4,3,4,3,4,4,65,58,1
+Female,Loyal Customer,Business travel,Eco Plus,33,1987,3,4,4,4,4,3,4,4,42,36,1
+Male,disloyal Customer,Personal Travel,Business,29,3456,3,4,4,4,4,3,4,4,95,88,0
+Female,Loyal Customer,Personal Travel,Eco,62,1567,4,4,3,3,4,3,4,5,50,45,1
+Male,Loyal Customer,Business travel,Eco,40,2456,4,4,4,4,4,3,4,4,22,18,1
+Female,disloyal Customer,Personal Travel,Eco Plus,27,1102,2,3,3,3,3,2,3,3,180,172,0
+Male,Loyal Customer,Personal Travel,Business,56,4678,5,5,5,4,5,5,5,5,3,2,1
+Female,Loyal Customer,Business travel,Eco,45,1789,4,4,4,4,4,3,4,4,110,102,1
+Male,disloyal Customer,Personal Travel,Eco,23,534,1,2,2,2,2,0,3,2,0,0,0
+Female,Loyal Customer,Personal Travel,Eco Plus,59,2345,3,4,4,4,4,4,4,4,38,32,1
+Male,Loyal Customer,Business travel,Business,48,3789,4,5,5,5,5,4,5,5,12,9,1
+Female,disloyal Customer,Personal Travel,Eco,31,1345,2,3,3,3,3,2,3,3,520,510,0
+Male,Loyal Customer,Personal Travel,Eco,52,2567,4,4,4,3,4,3,4,4,75,68,1
+Female,Loyal Customer,Business travel,Eco Plus,37,1876,4,4,4,4,4,3,4,5,18,15,1
+Male,disloyal Customer,Personal Travel,Business,42,2987,3,4,4,4,4,3,4,4,150,144,0
+Female,Loyal Customer,Personal Travel,Eco,26,678,4,4,3,3,4,3,4,4,0,0,1
+Male,Loyal Customer,Business travel,Eco,50,2234,4,4,4,4,4,3,4,4,95,88,1
+Female,disloyal Customer,Personal Travel,Eco Plus,24,1234,2,2,3,2,3,1,3,3,45,40,0
+Male,Loyal Customer,Personal Travel,Business,64,4345,5,5,5,5,5,5,5,5,5,4,1
+Female,Loyal Customer,Business travel,Eco,35,1456,4,4,4,4,4,3,4,4,28,23,1
+Male,disloyal Customer,Personal Travel,Eco,39,987,3,3,3,3,3,0,3,3,210,203,0
+Female,Loyal Customer,Personal Travel,Eco Plus,58,2567,4,4,4,4,4,4,4,5,60,54,1
+Male,Loyal Customer,Business travel,Business,46,3678,4,5,4,5,5,4,5,5,16,12,1
+Female,disloyal Customer,Personal Travel,Eco,30,1102,2,3,2,3,3,2,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Eco,53,2345,4,4,4,3,4,3,4,4,88,80,1
+Female,Loyal Customer,Business travel,Eco Plus,41,1678,3,4,4,4,4,3,4,4,130,122,1
+Male,disloyal Customer,Personal Travel,Business,28,3456,3,4,4,4,4,3,4,4,240,232,0
+Female,Loyal Customer,Personal Travel,Eco,33,890,4,4,4,3,4,3,4,4,8,5,1
+Male,Loyal Customer,Business travel,Eco,49,2456,4,4,3,4,4,3,4,4,105,98,1
+Female,disloyal Customer,Personal Travel,Eco Plus,22,1234,2,2,2,2,2,0,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Business,61,4567,5,5,5,4,5,5,5,5,14,11,1
+Female,Loyal Customer,Business travel,Eco,38,1789,4,4,4,4,4,3,4,4,55,50,1
+Male,disloyal Customer,Personal Travel,Eco,44,1345,3,3,3,3,3,2,3,3,600,590,0
+Female,Loyal Customer,Personal Travel,Eco Plus,57,2678,4,4,4,4,4,4,4,5,42,37,1
+Male,Loyal Customer,Business travel,Business,45,3789,4,5,5,5,5,4,5,5,10,8,1
+Female,disloyal Customer,Personal Travel,Eco,29,678,2,3,3,3,3,0,3,3,180,174,0
+Male,Loyal Customer,Personal Travel,Eco,51,2234,4,4,4,3,4,3,4,4,72,65,1
+Female,Loyal Customer,Business travel,Eco Plus,36,1876,3,4,4,4,4,3,4,4,120,113,1
+Male,disloyal Customer,Personal Travel,Business,32,2987,3,4,3,4,4,3,4,4,230,222,0
+Female,Loyal Customer,Personal Travel,Eco,63,1234,4,4,4,3,4,3,4,5,48,43,1
+Male,Loyal Customer,Business travel,Eco,43,2456,4,4,4,4,4,3,4,4,25,20,1
+Female,disloyal Customer,Personal Travel,Eco Plus,25,1102,2,2,3,2,3,1,3,3,0,0,0
+Male,Loyal Customer,Personal Travel,Business,59,4234,5,5,4,4,5,5,5,5,6,4,1
+Female,Loyal Customer,Business travel,Eco,34,1567,4,4,4,4,4,3,4,4,95,88,1
+Male,disloyal Customer,Personal Travel,Eco,47,987,3,3,3,3,3,2,3,3,410,402,0
+Female,Loyal Customer,Personal Travel,Eco Plus,40,2345,4,4,4,4,4,4,4,4,38,32,1
+Male,Loyal Customer,Business travel,Business,54,3567,4,5,5,5,5,4,5,5,14,11,1
+Female,disloyal Customer,Personal Travel,Eco,20,534,1,2,2,2,2,0,2,3,0,0,0
+Male,Loyal Customer,Personal Travel,Eco,60,2678,4,4,4,3,4,3,4,4,68,60,1
+Female,Loyal Customer,Business travel,Eco Plus,33,1345,3,4,4,4,4,3,4,4,110,103,1
+Male,disloyal Customer,Personal Travel,Business,37,3456,3,4,4,4,4,3,4,4,190,182,0
+Female,Loyal Customer,Personal Travel,Eco,52,1234,4,4,3,3,4,3,4,5,45,40,1
+Male,Loyal Customer,Business travel,Eco,46,2456,4,4,4,4,4,3,4,4,22,18,1
+Female,disloyal Customer,Personal Travel,Eco Plus,26,1102,2,3,3,3,3,2,3,3,260,253,0
+Male,Loyal Customer,Personal Travel,Business,65,4789,5,5,5,4,5,5,5,5,9,7,1
+Female,Loyal Customer,Business travel,Eco,39,1678,4,4,4,4,4,3,4,4,130,122,1
+Male,disloyal Customer,Personal Travel,Eco,30,890,3,3,3,3,3,0,3,3,180,173,0
+Female,Loyal Customer,Personal Travel,Eco Plus,56,2234,4,4,4,4,4,4,4,5,50,45,1
+Male,Loyal Customer,Business travel,Business,48,3678,4,5,5,5,5,4,5,5,16,13,1
+Female,disloyal Customer,Personal Travel,Eco,23,1345,2,2,2,3,3,2,3,3,45,40,0
+Male,Loyal Customer,Personal Travel,Eco,55,2567,4,4,4,3,4,3,4,4,72,66,1
+Female,Loyal Customer,Business travel,Eco Plus,35,1876,3,4,4,4,4,3,4,4,105,98,1
+Male,disloyal Customer,Personal Travel,Business,41,2987,3,4,4,4,4,3,4,4,240,232,0
+Female,Loyal Customer,Personal Travel,Eco,62,1234,4,4,4,3,4,3,4,5,38,33,1
