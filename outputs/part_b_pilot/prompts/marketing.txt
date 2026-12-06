@@ -1,0 +1,14 @@
+Estimate the probability that each customer accepted the last marketing campaign offer.
+Return exactly 10 predictions as CSV with the header profile_id,probability. Give a probability between 0 and 1 for each profile. Preserve each profile ID. Return only the CSV, without explanations or Markdown fences.
+
+profile_id,Year_Birth,Education,Marital_Status,Income,Kidhome,Teenhome
+M01,1976,Master,Single,60482.0,0,1
+M02,1956,Master,Together,50898.0,1,1
+M03,1967,Graduation,Together,32474.0,1,1
+M04,1968,Graduation,Divorced,61671.0,0,1
+M05,1963,Graduation,Together,56253.0,0,1
+M06,1955,Graduation,Single,72906.0,0,0
+M07,1959,Graduation,Together,87771.0,0,1
+M08,1957,Graduation,Married,71113.0,0,1
+M09,1975,Graduation,Divorced,70300.0,1,0
+M10,1975,Master,Single,31160.0,1,0

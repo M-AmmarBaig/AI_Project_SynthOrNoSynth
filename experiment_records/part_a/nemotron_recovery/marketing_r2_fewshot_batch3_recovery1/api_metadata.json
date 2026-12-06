@@ -1,0 +1,57 @@
+{
+  "id": "gen-1796529533-JHsl7Uo5VL154HbmkRI5",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "Education,Marital_Status,Age,Income,Kidhome,Teenhome,Recency,MntWines,MntFruits,MntMeatProducts,MntFishProducts,MntSweetProducts,MntGoldProds,NumDealsPurchases,NumWebPurchases,NumCatalogPurchases,NumStorePurchases,NumWebVisitsMonth,Response\nBasic,Single,29,21450.0,1,0,87,42,3,18,2,4,1,2,1,0,1,2,0\nBasic,Married,45,39800.0,1,1,45,88,12,54,8,12,5,3,2,1,3,4,0\nMaster,Married,41,89200.0,1,0,12,412,28,185,32,22,18,1,5,2,4,8,1\nGraduation,Married,34,42500.0,1,0,33,156,10,78,14,9,6,2,3,1,4,5,0\nPhD,Married,48,95600.0,1,0,8,524,35,210,45,31,24,1,6,3,5,9,1\nMaster,Single,32,78400.0,0,0,15,298,18,132,28,15,12,0,4,2,3,6,0\nGraduation,Married,53,44200.0,1,0,62,95,8,48,6,7,4,3,2,1,4,3,0\nBasic,Widow,72,36800.0,1,0,78,32,4,15,2,3,1,4,0,1,2,1,0\nPhD,Married,73,82100.0,1,0,22,388,25,168,30,18,15,1,3,2,4,5,1\nMaster,Single,41,61500.0,0,0,18,267,15,118,22,12,9,0,4,2,3,7,0\nBasic,Single,22,18900.0,1,0,92,18,2,8,1,2,0,3,0,0,1,1,0\nMaster,Married,48,92300.0,0,1,10,489,30,195,38,25,20,1,5,3,4,8,1\nGraduation,Married,47,64800.0,1,1,28,214,18,102,18,14,8,2,4,2,5,6,0\nPhD,Married,50,102400.0,0,0,5,612,42,245,52,38,30,0,7,4,6,10,1\nBasic,Divorced,47,22100.0,0,0,88,24,3,12,2,3,1,5,0,1,2,2,0\nMaster,Married,30,58900.0,1,0,24,188,12,85,15,10,5,1,3,1,3,5,0\nBasic,Single,46,35600.0,0,0,55,56,5,28,4,5,2,3,1,0,3,2,0\nMaster,Married,37,84500.0,1,0,14,367,24,158,30,18,14,1,5,2,4,7,1\nGraduation,Single,25,56200.0,0,1,38,134,9,62,11,7,4,1,3,2,3,5,0\nBasic,Widow,71,38900.0,0,1,65,48,6,22,3,4,2,4,0,1,2,2,0\nGraduation,Divorced,66,41200.0,0,0,42,112,10,52,8,9,4,3,2,1,4,3,0\nMaster,Single,22,76800.0,1,0,20,245,16,110,20,12,8,0,4,1,2,6,1\nBasic,Single,41,24800.0,0,1,75,35,4,18,3,4,1,4,0,1,2,2,0\nGraduation,Married,39,46500.0,1,1,50,98,11,55,8,10,5,3,2,1,4,4,0\nMaster,Single,39,63200.0,0,0,16,289,19,128,25,14,11,0,5,3,4,8,0\nBasic,Divorced,62,19600.0,1,0,81,28,3,14,2,3,1,5,0,1,2,1,0\nGraduation,Single,28,34200.0,0,0,40,78,6,38,5,6,3,2,2,0,3,3,0\nMaster,Married,23,54800.0,1,1,26,142,10,68,12,8,5,1,3,2,3,5,0\nPhD,Married,67,74500.0,1,0,11,456,32,188,35,22,18,1,4,2,4,7,1\nMaster,Married,33,57600.0,1,0,21,201,14,92,16,11,6,1,4,2,3,6,0\nGraduation,Married,52,66800.0,0,0,9,324,22,142,28,18,13,0,5,3,5,8,0\nGraduation,Single,23,55400.0,0,0,31,167,11,78,14,9,5,0,4,2,3,6,0\nMaster,Single,47,65200.0,0,0,19,298,20,132,24,15,10,0,5,3,4,7,0\nGraduation,Married,41,59800.0,1,1,25,228,16,105,19,13,7,2,4,2,4,6,0\nMaster,Married,66,61200.0,1,0,13,345,24,148,28,17,12,1,4,2,4,7,1\nBasic,Married,64,43800.0,1,0,58,82,7,42,6,5,3,3,1,1,3,2,0\nBasic,Single,26,20500.0,0,1,72,22,3,11,2,3,1,4,0,1,2,2,0\nMaster,Single,41,62400.0,0,0,17,276,18,122,23,13,9,0,5,3,4,8,0\nGraduation,Single,29,44800.0,0,0,35,112,8,52,9,7,4,2,3,1,3,5,0\nPhD,Married,60,88700.0,0,1,7,589,40,235,48,32,26,0,7,4,6,10,1\nGraduation,Divorced,66,58900.0,0,0,38,214,15,98,18,12,6,2,4,2,5,7,0\nBasic,Widow,70,17200.0,1,0,90,15,2,7,1,2,0,5,0,0,1,1,0\nMaster,Married,42,56800.0,1,0,23,218,15,98,17,11,6,1,4,2,4,6,0\nBasic,Married,47,37200.0,1,0,52,74,6,38,5,6,3,3,1,1,3,3,0\nBasic,Married,38,26400.0,1,0,68,38,4,19,3,4,2,4,0,1,2,2,0\nBasic,Single,22,16800.0,1,0,85,12,1,6,1,2,0,3,0,0,1,1,0\nPhD,Married,64,98500.0,0,0,6,645,45,258,55,40,32,0,8,5,7,11,1\nPhD,Married,66,85600.0,1,0,9,512,35,215,42,28,22,1,5,3,5,9,1\nMaster,Married,40,76200.0,1,0,15,334,22,145,27,16,13,1,5,2,4,7,1\nBasic,Divorced,42,33500.0,0,1,60,52,5,26,4,5,2,4,0,1,3,3,0\nMaster,Married,35,81400.0,1,0,11,389,26,168,32,20,16,1,6,3,5,8,1\nBasic,Single,37,23100.0,1,0,78,28,3,14,2,3,1,5,0,1,2,2,0\nMaster,Single,29,53800.0,0,0,28,198,13,88,15,10,5,0,4,2,3,6,0\nMaster,Single,47,64500.0,0,0,20,287,19,125,23,14,9,0,5,3,4,7,0\nBasic,Single,23,36800.0,0,0,48,65,5,32,4,5,2,2,1,0,2,3,0\nGraduation,Married,54,55200.0,1,1,32,185,14,88,16,11,6,2,3,2,4,5,0\nPhD,Single,41,72800.0,0,0,14,312,21,135,25,15,11,0,5,3,4,8,1\nMaster,Divorced,46,59400.0,0,0,22,208,14,92,16,10,5,1,4,2,4,6,0\nMaster,Single,25,57200.0,0,0,30,156,10,72,13,8,4,0,4,2,3,5,0\nBasic,Married,41,21800.0,1,1,82,24,3,12,2,3,1,5,0,1,2,2,0\nPhD,Married,66,79800.0,1,0,10,478,33,198,38,24,19,1,5,3,5,9,1\nMaster,Single,71,63800.0,0,0,18,264,18,118,22,13,8,0,5,3,4,8,0\nPhD,Married,71,83400.0,0,0,8,567,38,228,45,30,24,0,7,4,6,10,1\nPhD,Single,24,74200.0,1,0,16,298,20,132,24,14,10,0,5,2,3,7,1\nBasic,Single,27,19200.0,0,0,70,18,2,9,1,2,0,3,0,0,1,1,0\nBasic,Married,55,40500.0,1,1,48,92,8,48,7,8,4,3,2,1,3,4,0\nBasic,Divorced,33,25600.0,0,1,65,32,4,16,3,4,2,4,0,1,2,2,0\nMaster,Married,36,77500.0,0,0,13,324,22,142,26,15,11,0,5,3,4,7,0\nMaster,Married,52,67200.0,0,0,11,318,21,138,25,16,12,0,5,3,5,8,0\nMaster,Married,30,56400.0,1,0,25,192,13,88,15,10,5,1,3,1,3,5,0\nBasic,Widow,72,35400.0,0,0,75,28,3,14,2,3,1,4,0,1,2,1,0\nBasic,Married,69,18500.0,1,1,88,22,3,11,2,3,1,5,0,1,2,2,0\nMaster,Single,30,54200.0,0,0,29,185,12,82,14,9,4,0,4,2,3,6,0\nGraduation,Married,66,54800.0,1,1,35,198,14,92,17,12,6,2,3,2,4,5,0",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": null,
+        "reasoning": null
+      },
+      "native_finish_reason": "stop"
+    }
+  ],
+  "created": 1796529533,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 3943,
+    "prompt_tokens": 2769,
+    "total_tokens": 6712,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+    },
+    "cost": 0,
+    "is_byok": false,
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    }
+  },
+  "provider": "Nvidia"
+}

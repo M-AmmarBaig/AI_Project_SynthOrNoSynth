@@ -1,0 +1,4 @@
+model,original_target,recorded_attempts,valid_across_attempts,logged_rejected,retained
+GPT,1200,16,1199,0,1199
+Qwen-Max,1200,17,1200,75,1200
+Nemotron,1200,28,2951,43,1190

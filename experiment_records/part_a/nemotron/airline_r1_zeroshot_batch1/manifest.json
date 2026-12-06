@@ -1,0 +1,22 @@
+{
+  "domain": "airline",
+  "regime": "r1_zeroshot",
+  "requested_rows": 75,
+  "batch": 0,
+  "model_label": "Nemotron",
+  "effort": "reasoning_disabled_requested",
+  "explicit_rule_instructions": true,
+  "collection_method": "api",
+  "model_identity": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "temperature": 0.7,
+  "tools": "none",
+  "prompt_hash": "d605ec0ba7c65dd59eb5e16d01e6a4d7dfc839009ef1b1d9d16f3543fde6fc7f",
+  "prompt": "Generate exactly 75 realistic, statistically diverse synthetic human records for this domain:\nDomain: A commercial passenger aviation customer experience survey capturing passenger demographics, loyalty status, travel purpose, cabin class, flight distance, eight 1-to-5 service satisfaction ratings (0 if not applicable), flight departure/arrival delays in minutes, and overall satisfaction (Satisfied: 0 or 1).\nColumns (17): Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied\nField specifications: Gender: Male|Female; Customer Type: Loyal Customer|disloyal Customer; Age: int 7-85; Type of Travel: Business travel|Personal Travel; Class: Business|Eco|Eco Plus; Flight Distance: int 31-4983; Inflight wifi service, Ease of Online booking, Food and drink, Online boarding, Seat comfort, Inflight entertainment, On-board service, Cleanliness: integers 0-5 (mostly 1-5); Departure Delay in Minutes: int 0-600; Arrival Delay in Minutes: int 0-600 (correlated with departure delay, cannot recover >60 min); Satisfied: 0|1.\nRequirements:\n- Output ONLY raw CSV starting with the header row (Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied). No markdown fences, no commentary, no row numbering.\n- Preserve realistic human variance, skewed tails, non-round numbers, and natural correlations across features and target.\n- Every row must be unique and avoid collapsing to stereotypes. Batch #1.",
+  "training_csv_hash": "d62bc69279586ed50853be1d474421e37d72d01ae28e3e88f663516f8ca8dc2b",
+  "created_utc": "2026-12-05T16:17:42.515320+00:00",
+  "provider": "openrouter",
+  "candidate_rows": 84,
+  "valid_rows": 84,
+  "response_hash": "bf83099a4f6e49d306925316fa6a81facdb8f98c2189985c31344d789d0bf427",
+  "recorded_utc": "2026-12-05T20:11:53.163153+00:00"
+}

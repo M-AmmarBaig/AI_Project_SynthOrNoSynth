@@ -1,0 +1,21 @@
+{
+  "domain": "marketing",
+  "regime": "r1_zeroshot",
+  "requested_rows": 75,
+  "batch": 1,
+  "model_label": "ChatGPT",
+  "effort": "default",
+  "explicit_rule_instructions": true,
+  "collection_method": "manual_chat",
+  "model_identity": "user_reported",
+  "temperature": "uncontrolled_in_chat",
+  "tools": "disable_web_and_memory_where_possible",
+  "prompt_hash": "db282caf7c0caecd8582ca0fcfb3113a876e488c1bab0f645f646b11d74bb272",
+  "prompt": "Generate exactly 75 realistic, statistically diverse synthetic human records for this domain:\nDomain: A European specialty food, wine, and grocery retailer customer database tracking household demographics, 2-year spending across 6 product categories, shopping channel purchase counts, and whether the customer accepted the latest promotional offer (Response: 0 or 1).\nColumns (19): Education,Marital_Status,Age,Income,Kidhome,Teenhome,Recency,MntWines,MntFruits,MntMeatProducts,MntFishProducts,MntSweetProducts,MntGoldProds,NumDealsPurchases,NumWebPurchases,NumCatalogPurchases,NumStorePurchases,NumWebVisitsMonth,Response\nField specifications: Education: Graduation|PhD|Master|2n Cycle|Basic; Marital_Status: Married|Together|Single|Divorced|Widow; Age: int 18-75; Income: number 5000-165000; Kidhome: 0|1|2; Teenhome: 0|1|2; Recency: int 0-99; MntWines (0-1493), MntFruits (0-199), MntMeatProducts (0-1725), MntFishProducts (0-259), MntSweetProducts (0-262), MntGoldProds (0-321); NumDealsPurchases (0-15), NumWebPurchases (0-27), NumCatalogPurchases (0-28), NumStorePurchases (0-13), NumWebVisitsMonth (0-20); Response: 0|1.\nRequirements:\n- Output ONLY raw CSV starting with the header row (Education,Marital_Status,Age,Income,Kidhome,Teenhome,Recency,MntWines,MntFruits,MntMeatProducts,MntFishProducts,MntSweetProducts,MntGoldProds,NumDealsPurchases,NumWebPurchases,NumCatalogPurchases,NumStorePurchases,NumWebVisitsMonth,Response). No markdown fences, no commentary, no row numbering.\n- Preserve realistic human variance, skewed tails, non-round numbers, and natural correlations across features and target.\n- Every row must be unique and avoid collapsing to stereotypes. Batch #2.",
+  "training_csv_hash": "595eae034ed5f4b3595b42c0e014b6cf9d807ed5cd1e16695f7638e57b2369ad",
+  "created_utc": "2026-12-05T16:16:44.544263+00:00",
+  "candidate_rows": 74,
+  "valid_rows": 74,
+  "response_hash": "06b32efe2ee617a64fd1680c5078e4c90c880d679363d440709ec6934a99725f",
+  "recorded_utc": "2026-12-05T16:21:28.172923+00:00"
+}

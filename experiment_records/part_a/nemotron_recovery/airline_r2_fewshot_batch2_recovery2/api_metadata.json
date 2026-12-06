@@ -1,0 +1,57 @@
+{
+  "id": "gen-1796531320-COohRySLfCbQl3Vaz6Xx",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied\nFemale,Loyal Customer,Business travel,Eco,55,852,3,4,3,3,4,2,3,3,12,25,0\nMale,Loyal Customer,Personal Travel,Eco Plus,27,2145,4,5,4,5,5,4,4,5,112,165,1\nFemale,disloyal Customer,Personal Travel,Business,36,3420,5,5,5,4,5,5,5,5,95,142,1\nMale,Loyal Customer,Business travel,Business,43,1890,4,4,4,5,5,4,5,4,0,0,1\nFemale,Loyal Customer,Business travel,Eco,41,678,2,3,3,3,3,2,3,3,18,30,0\nMale,disloyal Customer,Business travel,Business,50,2310,5,5,5,5,5,5,5,5,0,0,1\nFemale,Loyal Customer,Personal Travel,Eco,28,412,3,4,4,4,4,3,4,4,0,0,1\nMale,Loyal Customer,Business travel,Business,62,2980,4,5,4,5,5,4,5,5,0,0,1\nFemale,disloyal Customer,Personal Travel,Eco,64,1560,2,3,2,3,2,2,3,2,15,28,0\nMale,Loyal Customer,Personal Travel,Eco,38,980,4,4,4,4,4,4,4,4,0,0,1\nFemale,Loyal Customer,Business travel,Eco,53,1120,3,3,3,3,3,2,3,3,22,35,0\nMale,disloyal Customer,Business travel,Eco,30,540,1,2,2,2,2,1,2,2,0,0,0\nFemale,Loyal Customer,Personal Travel,Eco,57,1340,4,5,4,5,4,4,5,4,0,0,1\nMale,Loyal Customer,Business travel,Eco,37,760,3,4,3,4,4,3,4,3,0,0,1\nFemale,Loyal Customer,Business travel,Eco,39,890,4,4,4,4,4,4,4,4,0,0,1\nMale,disloyal Customer,Personal Travel,Business,43,2650,3,3,3,3,4,3,3,3,18,32,0\nFemale,Loyal Customer,Personal Travel,Eco,41,1020,5,5,5,5,5,5,5,5,0,0,1\nMale,Loyal Customer,Business travel,Eco,65,1780,3,3,3,3,3,2,3,3,12,24,0\nFemale,disloyal Customer,Business travel,Eco,52,980,2,2,2,2,2,1,2,2,0,0,0\nMale,Loyal Customer,Business travel,Business,29,1450,5,5,5,5,5,5,5,5,15,28,1\nFemale,Loyal Customer,Business travel,Business,51,2100,4,4,4,4,5,4,4,4,20,35,1\nMale,Loyal Customer,Personal Travel,Eco,71,1890,3,4,3,4,3,3,4,3,0,0,1\nFemale,disloyal Customer,Business travel,Eco,71,670,1,2,1,2,1,1,2,1,125,180,0\nMale,Loyal Customer,Personal Travel,Eco,44,1230,4,4,4,4,4,4,4,4,0,0,1\nFemale,Loyal Customer,Business travel,Business,40,1560,5,5,5,5,5,5,5,5,0,0,1\nMale,Loyal Customer,Business travel,Eco,57,1090,3,3,3,3,3,2,3,3,18,30,0\nMale,Loyal Customer,Business travel,Eco,15,320,4,5,4,5,4,4,5,4,15,28,1\nFemale,Loyal Customer,Business travel,Business,55,2780,4,5,4,5,5,4,5,5,0,0,1\nMale,disloyal Customer,Business travel,Business,16,410,2,2,2,2,2,1,2,2,12,22,0\nFemale,Loyal Customer,Business travel,Business,62,2450,4,4,4,4,5,4,4,4,0,0,1\nMale,disloyal Customer,Business travel,Business,16,380,1,1,1,1,1,0,1,1,18,30,0\nFemale,Loyal Customer,Personal Travel,Eco,34,720,4,4,4,4,4,4,4,4,0,0,1\nMale,Loyal Customer,Business travel,Eco,55,1180,3,3,3,3,3,2,3,3,0,0,0\nFemale,Loyal Customer,Business travel,Business,47,2210,5,5,5,5,5,5,5,5,0,0,1\nMale,disloyal Customer,Business travel,Eco,22,480,2,3,2,3,2,2,3,2,0,0,0\nFemale,Loyal Customer,Business travel,Business,55,2670,4,4,4,4,5,4,4,4,0,0,1\nMale,Loyal Customer,Business travel,Eco,49,940,3,3,3,3,3,2,3,3,22,38,0\nFemale,Loyal Customer,Business travel,Eco,49,1010,4,4,4,4,4,4,4,4,0,0,1\nMale,Loyal Customer,Business travel,Eco,45,870,3,4,3,4,4,3,4,3,0,0,1\nFemale,disloyal Customer,Business travel,Eco,19,350,3,4,3,4,3,3,4,3,0,0,0\nMale,Loyal Customer,Business travel,Eco,20,420,4,5,4,5,4,4,5,4,0,0,1\nFemale,Loyal Customer,Business travel,Business,20,1280,5,5,5,5,5,5,5,5,20,35,1\nMale,Loyal Customer,Business travel,Eco,49,990,3,3,3,3,3,2,3,3,0,0,0\nFemale,Loyal Customer,Business travel,Business,48,2340,4,4,4,4,5,4,4,4,15,28,1\nMale,Loyal Customer,Business travel,Eco,45,920,3,3,3,3,3,2,3,3,18,32,0\nFemale,Loyal Customer,Personal Travel,Eco,41,1150,4,5,4,5,4,4,5,4,0,0,1\nMale,Loyal Customer,Personal Travel,Business,64,3120,5,5,5,5,5,5,5,5,0,0,1\nFemale,disloyal Customer,Business travel,Business,41,1980,2,2,2,2,3,1,2,2,155,190,0\nMale,Loyal Customer,Business travel,Business,47,2560,4,5,4,5,5,4,5,5,0,0,1\nFemale,Loyal Customer,Personal Travel,Eco,14,280,4,5,4,5,4,4,5,4,0,0,1\nMale,Loyal Customer,Business travel,Business,58,2890,4,4,4,4,5,4,4,4,0,0,1\nFemale,Loyal Customer,Personal Travel,Business,36,2340,5,5,5,5,5,5,5,5,0,0,1\nMale,Loyal Customer,Business travel,Business,57,2670,4,4,4,4,5,4,4,4,0,0,1\nFemale,Loyal Customer,Business travel,Business,41,1890,5,5,5,5,5,5,5,5,0,0,1\nMale,disloyal Customer,Business travel,Business,19,450,2,3,2,3,2,2,3,2,12,25,0\nFemale,Loyal Customer,Business travel,Eco,54,1080,3,3,3,3,3,2,3,3,0,0,0\nMale,Loyal Customer,Business travel,Eco,64,1670,3,3,3,3,3,2,3,3,22,38,0\nMale,Loyal Customer,Business travel,Eco,23,560,4,5,4,5,4,4,5,4,112,165,1\nFemale,Loyal Customer,Business travel,Eco Plus,37,1420,4,4,4,4,4,4,4,4,18,30,1\nMale,Loyal Customer,Business travel,Eco,45,980,2,2,2,2,2,1,2,2,155,195,0\nMale,Loyal Customer,Business travel,Business,38,1780,4,5,4,5,5,4,5,5,20,35,1\nFemale,Loyal Customer,Business travel,Business,44,2150,5,5,5,5,5,5,5,5,0,0,1\nMale,Loyal Customer,Business travel,Eco,32,680,3,4,3,4,4,3,4,3,22,38,0\nFemale,Loyal Customer,Business travel,Business,39,1650,4,4,4,4,5,4,4,4,0,0,1\nMale,Loyal Customer,Business travel,Business,60,2780,4,4,4,4,5,4,4,4,18,32,1\nFemale,Loyal Customer,Personal Travel,Eco,40,1050,4,5,4,5,4,4,5,4,0,0,1\nMale,Loyal Customer,Personal Travel,Eco,35,920,4,4,4,4,4,4,4,4,0,0,1",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": null,
+        "reasoning": null
+      },
+      "native_finish_reason": "stop"
+    }
+  ],
+  "created": 1796531320,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 2811,
+    "prompt_tokens": 2254,
+    "total_tokens": 5065,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+    },
+    "cost": 0,
+    "is_byok": false,
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    }
+  },
+  "provider": "Nvidia"
+}

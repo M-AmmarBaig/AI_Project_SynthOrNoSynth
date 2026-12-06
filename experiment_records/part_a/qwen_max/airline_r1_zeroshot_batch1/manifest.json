@@ -1,0 +1,22 @@
+{
+  "domain": "airline",
+  "regime": "r1_zeroshot",
+  "requested_rows": 75,
+  "batch": 0,
+  "model_label": "Qwen-Max",
+  "effort": "thinking_enabled",
+  "explicit_rule_instructions": true,
+  "collection_method": "manual_chat",
+  "model_identity": "Qwen3.8-Max",
+  "temperature": "uncontrolled_in_chat",
+  "tools": "web_search_disabled",
+  "prompt_hash": "d605ec0ba7c65dd59eb5e16d01e6a4d7dfc839009ef1b1d9d16f3543fde6fc7f",
+  "prompt": "Generate exactly 75 realistic, statistically diverse synthetic human records for this domain:\nDomain: A commercial passenger aviation customer experience survey capturing passenger demographics, loyalty status, travel purpose, cabin class, flight distance, eight 1-to-5 service satisfaction ratings (0 if not applicable), flight departure/arrival delays in minutes, and overall satisfaction (Satisfied: 0 or 1).\nColumns (17): Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied\nField specifications: Gender: Male|Female; Customer Type: Loyal Customer|disloyal Customer; Age: int 7-85; Type of Travel: Business travel|Personal Travel; Class: Business|Eco|Eco Plus; Flight Distance: int 31-4983; Inflight wifi service, Ease of Online booking, Food and drink, Online boarding, Seat comfort, Inflight entertainment, On-board service, Cleanliness: integers 0-5 (mostly 1-5); Departure Delay in Minutes: int 0-600; Arrival Delay in Minutes: int 0-600 (correlated with departure delay, cannot recover >60 min); Satisfied: 0|1.\nRequirements:\n- Output ONLY raw CSV starting with the header row (Gender,Customer Type,Type of Travel,Class,Age,Flight Distance,Inflight wifi service,Ease of Online booking,Food and drink,Online boarding,Seat comfort,Inflight entertainment,On-board service,Cleanliness,Departure Delay in Minutes,Arrival Delay in Minutes,Satisfied). No markdown fences, no commentary, no row numbering.\n- Preserve realistic human variance, skewed tails, non-round numbers, and natural correlations across features and target.\n- Every row must be unique and avoid collapsing to stereotypes. Batch #1.",
+  "training_csv_hash": "d62bc69279586ed50853be1d474421e37d72d01ae28e3e88f663516f8ca8dc2b",
+  "created_utc": "2026-12-05T16:17:42.515320+00:00",
+  "provider": "Alibaba Qwen Chat",
+  "candidate_rows": 75,
+  "valid_rows": 75,
+  "response_hash": "3298ba298fa005445d9ee2dd12c7910e11c4c54011466a7ebbe5c7500cc9a0c1",
+  "recorded_utc": "2026-12-05T20:22:29.316610+00:00"
+}

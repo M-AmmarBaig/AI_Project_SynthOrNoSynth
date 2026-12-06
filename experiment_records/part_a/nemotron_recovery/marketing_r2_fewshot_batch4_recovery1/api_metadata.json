@@ -1,0 +1,57 @@
+{
+  "id": "gen-1796529647-2UyjeNzm9IB895ZiH2RN",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "Education,Marital_Status,Age,Income,Kidhome,Teenhome,Recency,MntWines,MntFruits,MntMeatProducts,MntFishProducts,MntSweetProducts,MntGoldProds,NumDealsPurchases,NumWebPurchases,NumCatalogPurchases,NumStorePurchases,NumWebVisitsMonth,Response\n2n Cycle,Married,43,22500.0,1,0,45,12,3,45,5,8,4,2,1,2,3,2,0\nGraduation,Widow,73,62000.0,0,0,12,410,22,180,35,15,42,1,4,2,5,3,1\nMaster,Married,28,58000.0,1,0,8,210,12,95,18,10,22,2,5,3,4,6,0\nPhD,Divorced,55,42000.0,0,0,33,320,18,210,40,12,35,1,3,2,6,4,0\n2n Cycle,Married,73,55000.0,0,1,22,180,10,120,25,8,18,2,2,1,4,2,0\nBasic,Married,46,38000.0,1,0,60,45,5,80,12,15,6,3,2,2,3,3,0\nGraduation,Single,43,35000.0,0,0,15,150,8,65,10,5,12,1,3,2,4,5,0\n2n Cycle,Married,45,40000.0,0,1,55,65,7,90,15,10,8,2,2,1,3,2,0\nMaster,Married,46,36000.0,1,0,40,80,6,110,20,12,10,3,2,2,4,3,0\nPhD,Single,28,65000.0,0,0,5,350,20,150,30,18,38,1,6,3,5,7,0\nBasic,Single,55,18000.0,1,0,85,10,2,30,5,8,3,4,1,1,2,1,0\nGraduation,Married,61,85000.0,0,1,10,580,35,320,65,25,68,1,4,2,5,4,1\nMaster,Married,65,92000.0,1,0,18,420,28,280,50,22,55,1,3,2,4,3,0\nBasic,Single,23,54000.0,0,1,70,25,3,40,8,5,4,3,1,1,2,4,0\n2n Cycle,Married,36,60000.0,0,1,28,280,15,180,35,12,30,2,4,2,4,5,0\nPhD,Married,40,88000.0,0,1,12,620,40,350,70,30,75,1,5,3,6,6,1\nGraduation,Married,62,56000.0,0,1,30,220,14,160,30,10,25,2,3,2,4,3,0\nMaster,Single,30,63000.0,0,1,18,240,12,140,28,10,28,2,4,3,5,6,0\nBasic,Married,48,44000.0,0,1,50,75,9,130,22,15,10,3,2,1,3,2,0\nGraduation,Single,38,41000.0,0,0,25,180,10,120,20,8,18,1,3,2,4,4,0\n2n Cycle,Single,42,39000.0,0,0,35,110,7,95,15,6,12,2,2,1,3,2,0\nMaster,Married,32,43000.0,1,0,20,160,10,130,25,12,15,2,3,2,4,4,0\nPhD,Married,39,64000.0,1,1,15,480,30,290,55,25,58,1,4,2,5,5,1\nBasic,Widow,72,20000.0,0,0,90,15,2,25,5,5,2,4,1,1,2,1,0\n2n Cycle,Married,51,37000.0,1,1,42,95,8,140,25,12,12,3,2,2,4,3,0\nMaster,Married,68,59000.0,0,1,20,260,16,190,38,14,30,2,3,2,5,3,0\nPhD,Married,57,95000.0,0,0,8,520,32,300,60,28,62,1,5,3,6,5,1\nBasic,Married,69,42000.0,1,0,65,35,4,85,15,10,6,3,1,1,3,2,0\n2n Cycle,Single,33,22000.0,0,0,75,20,3,40,8,6,4,3,1,1,2,2,0\nGraduation,Divorced,42,38000.0,0,1,30,130,8,115,20,10,14,2,2,2,4,3,0\nBasic,Single,22,40000.0,1,0,55,15,2,35,8,8,3,3,1,1,2,3,0\nGraduation,Widow,67,24000.0,0,0,80,30,3,50,10,8,5,3,1,1,2,1,0\nMaster,Single,27,42000.0,0,1,40,120,7,90,18,8,12,2,2,1,3,4,0\n2n Cycle,Single,43,55000.0,0,0,18,290,16,170,32,12,32,1,4,2,5,5,0\nMaster,Married,47,61000.0,0,1,22,380,22,240,45,18,42,1,4,2,5,4,0\nBasic,Married,51,25000.0,1,0,68,25,3,60,12,10,5,4,1,1,2,2,0\nPhD,Single,38,90000.0,0,0,10,650,42,380,75,35,80,1,6,3,7,7,1\n2n Cycle,Married,36,45000.0,1,1,32,140,10,160,30,15,18,2,3,2,4,4,0\nMaster,Married,48,26000.0,1,1,70,30,4,70,15,12,6,4,1,1,2,2,0\nGraduation,Married,51,82000.0,0,0,14,450,28,270,52,22,52,1,4,2,5,4,0\nPhD,Single,28,57000.0,0,1,12,260,14,150,30,12,28,2,5,3,5,6,0\nBasic,Married,65,23000.0,1,1,82,20,3,55,12,10,5,4,1,1,2,1,0\nMaster,Single,39,41000.0,0,1,28,150,9,125,22,10,16,2,2,2,4,3,0\nPhD,Married,32,80000.0,0,1,8,480,30,280,55,25,60,1,5,3,6,6,1\n2n Cycle,Married,48,54000.0,1,0,15,320,18,200,38,15,35,2,4,2,5,5,0\nGraduation,Married,24,56000.0,1,0,6,220,12,110,22,10,24,2,5,3,4,6,0\nBasic,Married,58,27000.0,1,0,72,35,4,75,15,12,6,3,1,1,2,2,0\nGraduation,Single,44,24000.0,0,0,48,60,5,70,12,8,8,3,2,1,3,2,0\nMaster,Married,51,63000.0,0,0,25,280,16,190,35,14,32,1,3,2,4,3,0\nBasic,Married,56,38000.0,1,0,38,90,7,120,22,12,10,2,2,1,3,3,0\nPhD,Married,51,88000.0,0,1,11,550,35,320,65,28,68,1,5,3,6,5,1\nMaster,Single,30,78000.0,0,0,5,420,25,220,42,18,48,1,6,3,6,7,0\nGraduation,Married,53,57000.0,0,1,20,310,18,210,40,16,35,1,4,2,5,4,0\nPhD,Married,51,92000.0,0,0,9,490,30,290,58,25,60,1,5,3,6,5,1\n2n Cycle,Single,47,55000.0,0,1,22,270,15,180,35,12,30,2,4,2,5,5,0\nBasic,Married,48,28000.0,1,1,62,40,5,90,18,12,8,3,1,1,2,2,0\nGraduation,Married,56,85000.0,0,0,12,500,30,280,55,22,58,1,4,2,5,4,1\nBasic,Married,51,26000.0,1,1,58,35,4,85,15,10,6,4,1,1,2,2,0\nMaster,Married,56,60000.0,0,1,18,340,20,220,42,16,38,2,4,2,5,4,0\nBasic,Married,62,40000.0,1,0,45,85,6,115,20,10,10,2,2,1,3,2,0\nPhD,Married,68,98000.0,0,1,7,600,38,340,70,30,75,1,5,3,7,6,1\nGraduation,Married,63,43000.0,1,0,30,160,10,140,28,12,18,2,3,2,4,3,0\nBasic,Single,24,44000.0,0,1,50,40,4,60,12,8,6,3,1,1,2,3,0\nMaster,Married,66,58000.0,0,0,22,290,17,200,38,15,32,1,3,2,5,3,0\nPhD,Widow,67,62000.0,0,0,18,310,18,210,40,14,35,1,3,2,5,3,0\nGraduation,Single,22,53000.0,1,0,10,190,10,95,18,8,20,2,5,3,4,6,0\nMaster,Married,58,90000.0,1,0,14,460,28,270,52,22,55,1,5,3,6,5,1\nGraduation,Single,30,59000.0,0,1,15,250,13,145,28,11,28,2,4,3,5,6,0\nMaster,Married,48,62000.0,0,1,18,360,20,230,44,18,40,1,4,2,5,4,0\nBasic,Married,64,39000.0,0,0,40,70,6,95,18,8,10,2,2,1,3,2,0\nGraduation,Single,22,54000.0,1,0,8,200,11,100,20,9,22,2,5,3,4,6,0\nPhD,Married,57,96000.0,1,1,10,580,35,330,68,30,72,1,5,3,7,6,1\nMaster,Single,27,56000.0,1,0,12,230,13,130,25,11,25,2,5,3,5,6,0\n2n Cycle,Married,48,41000.0,0,1,35,140,9,125,22,10,15,2,2,2,4,3,0\nPhD,Married,57,94000.0,1,1,9,560,34,310,65,28,70,1,5,3,7,6,1",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": null,
+        "reasoning": null
+      },
+      "native_finish_reason": "stop"
+    }
+  ],
+  "created": 1796529647,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+    "completion_tokens": 4114,
+    "prompt_tokens": 2765,
+    "total_tokens": 6879,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 0,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+    },
+    "cost": 0,
+    "is_byok": false,
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    }
+  },
+  "provider": "Nvidia"
+}

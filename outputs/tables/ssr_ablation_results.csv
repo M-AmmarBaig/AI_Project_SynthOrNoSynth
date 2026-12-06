@@ -1,5 +1,0 @@
-Domain,Method,N,ROC-AUC,Corr w/ Real Target,Unique Values,Score Std,Bin Entropy
-Airline Satisfaction,Direct Integer Likert (1-5),40,0.853,0.633,5,0.947,1.312
-Airline Satisfaction,Maier et al. (2025) SSR,40,0.732,0.383,39,1.042,1.497
-Marketing Intent,Direct Integer Likert (1-5),40,0.772,0.49,5,1.224,1.464
-Marketing Intent,Maier et al. (2025) SSR,40,0.745,0.346,37,0.665,1.297

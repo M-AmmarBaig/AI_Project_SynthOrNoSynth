@@ -1,0 +1,3 @@
+﻿Model reported by user: Qwen 3.8 Max
+Thinking enabled; screenshot shows Thinking completed
+Interface displayed 126 Sources; source use was not independently verified
