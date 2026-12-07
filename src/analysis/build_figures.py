@@ -127,11 +127,10 @@ SHORT_FEAT = {
 
 def save_dual(fig: plt.Figure, stem: str) -> Path:
     png_path = FIG_DIR / f"{stem}.png"
-    pdf_path = FIG_DIR / f"{stem}.pdf"
+    PAPER_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    pdf_path = PAPER_FIG_DIR / f"{stem}.pdf"
     fig.savefig(png_path, dpi=300)
     fig.savefig(pdf_path)
-    if PAPER_FIG_DIR.exists():
-        shutil.copy2(pdf_path, PAPER_FIG_DIR / pdf_path.name)
     plt.close(fig)
     return png_path
 

@@ -47,15 +47,9 @@ def fit_in_domain_baselines() -> dict[str, dict[str, np.ndarray]]:
 
     # 1. Marketing (prompt shows Year_Birth, Education, Marital_Status, Income, Kidhome, Teenhome)
     mkt_prompt = parse_prompt_table(PILOT_DIR / "prompts" / "marketing.txt")
-    # Convert Year_Birth -> Age using exact dataset reference (check offset against clean/train)
     mkt_tr = domains["marketing"]["train"].copy()
-    mkt_raw = pd.read_csv(REAL_DIR / "marketing" / "marketing_campaign.csv", sep="\t")
-    # marketing_clean computes Age = 2014 - Year_Birth (verify from exact match)
-    mkt_clean = pd.read_csv(REAL_DIR / "marketing" / "marketing_clean.csv")
-    ref_year = int(round((mkt_clean["Age"] + mkt_raw.loc[mkt_raw["ID"].isin(mkt_clean["ID"]), "Year_Birth"].values[:len(mkt_clean)]).median())) if "ID" in mkt_clean.columns and "ID" in mkt_raw.columns else 2014
-    # Safer: inspect marketing_test directly to map Age = ref_year - Year_Birth
     mkt_te = domains["marketing"]["test"].copy()
-    # Find ref_year by matching Income + Kidhome + Teenhome + Education + Marital_Status
+    # Map Age = ref_year - Year_Birth by matching Income + Kidhome + Teenhome + Education + Marital_Status
     ages = []
     for _, row in mkt_prompt.iterrows():
         m = mkt_te[

@@ -6,9 +6,8 @@
 
 ### Primary Deliverables
 - **Editable Overleaf IEEE LaTeX Paper:** [`paper/overleaf_upload.zip`](paper/overleaf_upload.zip) ([`paper/main.tex`](paper/main.tex), [`paper/references.bib`](paper/references.bib), vector PDF figures in [`paper/figures/`](paper/figures/))
-- **Interactive Animated Presentation Deck:** [`presentation/index.html`](presentation/index.html) (13-slide standalone offline HTML5 deck with chapter progress bar, soft cards, animated SVG/JS diagrams, and print-to-PDF support)
-- **Complete Team Study Guide PDF:** [`report/Study_Guide.pdf`](report/Study_Guide.pdf) (end-to-end project guide covering datasets, models, all 10 metrics with worked examples, all 5 figures, limitations, and 12 Viva defense Q&As)
-- **Archived Compiled IEEE Paper PDF:** [`report/Final_Research_Paper.pdf`](report/Final_Research_Paper.pdf)
+- **Interactive Animated Presentation Deck:** [`presentation/index.html`](presentation/index.html) (14-slide step-by-step standalone offline HTML5 deck with chapter progress bar, clean tabular layout, animated SVG diagrams, and print-to-PDF support)
+- **Complete Team Study Guide PDF:** [`report/Study_Guide.pdf`](report/Study_Guide.pdf) (12-page end-to-end project guide covering datasets, models, all 10 metrics with worked examples, all 5 figures, limitations, and 12 Viva defense Q&As)
 
 ---
 
@@ -36,7 +35,7 @@ Project/
 ├── configs/
 │   └── schemas.json                       # Declared schema bounds for marketing & airline
 ├── data/
-│   ├── real/{airline,marketing}/          # Raw, cleaned, and zero-overlap train/test splits
+│   ├── real/{airline,marketing}/          # Zero-overlap train/test splits (0 shared profiles)
 │   └── synthetic/part_a/                  # classical/ (all 5), gpt/, qwenmax/, nemotron/ (+ temp_ablation/)
 ├── experiments/
 │   ├── part_a_logs/                       # Raw prompts, responses, manifests, audit CSVs
@@ -64,14 +63,13 @@ Project/
 │   ├── figures/fig1..fig5.pdf             # Vector PDF figures synced automatically by build_figures.py
 │   └── overleaf_upload.zip                # 1-click upload bundle for Overleaf
 ├── presentation/
-│   └── index.html                         # Standalone animated HTML5 presentation deck (13 slides)
+│   └── index.html                         # Standalone animated HTML5 presentation deck (14 slides)
 ├── docs/
-│   └── ResearchPapers/                    # 13 verified peer-reviewed / arXiv PDFs + LITERATURE_MATRIX.md
+│   └── ResearchPapers/                    # Verified peer-reviewed / arXiv PDFs + LITERATURE_MATRIX.md
 └── report/
     ├── tables/                            # 14 canonical benchmark, forensic, audit & Part B CSVs
-    ├── figures/                           # fig1–fig5.{png,pdf} (300-DPI raster + vector PDF)
-    ├── Study_Guide.pdf                    # Complete team study & Viva preparation guide
-    └── Final_Research_Paper.pdf           # Archived compiled IEEE two-column paper PDF
+    ├── figures/                           # fig1–fig5.png (300-DPI figures; vector PDFs in paper/figures/)
+    └── Study_Guide.pdf                    # Complete 12-page team study & Viva preparation guide
 ```
 
 ---
