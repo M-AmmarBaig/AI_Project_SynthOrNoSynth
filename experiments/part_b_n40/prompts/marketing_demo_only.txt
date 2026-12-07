@@ -1,0 +1,44 @@
+Estimate the probability that each customer accepted the last marketing campaign offer (Response=1) using only the demographic attributes provided.
+Return exactly 40 predictions as CSV with the header profile_id,probability. Give a probability between 0 and 1 for each profile. Preserve each profile ID. Return only the CSV, without explanations or Markdown fences.
+
+profile_id,Education,Marital_Status,Age,Income,Kidhome,Teenhome
+M01,Master,Divorced,62,59354.0,1,1
+M02,Graduation,Single,57,50388.0,0,1
+M03,PhD,Single,55,34554.0,0,1
+M04,Graduation,Single,56,49967.0,0,1
+M05,Graduation,Married,30,23228.0,1,0
+M06,Graduation,Together,48,43482.0,2,1
+M07,Graduation,Married,44,50447.0,2,0
+M08,PhD,Together,51,66313.0,0,1
+M09,Graduation,Married,28,92910.0,0,0
+M10,Master,Single,33,22944.0,1,0
+M11,Graduation,Widow,65,72298.0,0,0
+M12,2n Cycle,Single,36,36975.0,1,0
+M13,Graduation,Together,44,105471.0,0,0
+M14,Master,Married,37,78710.0,0,1
+M15,Master,Divorced,46,41335.0,1,0
+M16,Graduation,Married,36,66373.0,1,1
+M17,Graduation,Married,65,72025.0,0,0
+M18,Graduation,Married,41,67432.0,0,1
+M19,Master,Together,69,62847.0,0,0
+M20,Graduation,Single,44,24163.0,1,1
+M21,PhD,Single,54,76045.0,0,0
+M22,PhD,Married,31,50150.0,0,0
+M23,Master,Single,43,33316.0,1,1
+M24,Master,Divorced,46,41335.0,1,0
+M25,PhD,Married,42,29791.0,1,0
+M26,Master,Married,65,36408.0,1,1
+M27,Master,Together,54,17144.0,1,1
+M28,PhD,Widow,64,56551.0,1,1
+M29,2n Cycle,Married,59,72635.0,0,0
+M30,Graduation,Married,62,49413.0,0,1
+M31,Graduation,Divorced,45,69901.0,0,1
+M32,PhD,Married,48,57705.0,0,1
+M33,Graduation,Together,53,64260.0,0,0
+M34,PhD,Single,29,30298.0,0,0
+M35,PhD,Single,60,90933.0,0,0
+M36,PhD,Married,45,55212.0,0,1
+M37,Graduation,Single,62,40887.0,1,1
+M38,Graduation,Single,23,49767.0,0,0
+M39,Graduation,Married,30,90000.0,0,0
+M40,Basic,Married,42,25224.0,1,0

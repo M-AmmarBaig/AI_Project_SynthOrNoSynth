@@ -1,0 +1,9 @@
+Domain,Model,Regime,Temperature,Arm,Real Matched-N AUC,Test N,N,1D KS,1D TVD,2D Corr Err,Var Ratio,Inv Viol %,Dup %,DCR Med,DCR P01,Exact Train Match %,Corr RMSE,Prev Err %,TSTR AUC,Brier,AUC Ret %
+marketing,nemotron-3-ultra-550b,r1_zeroshot,0.2,schema_only,0.792,445,300,0.711,0.764,9.77,1.11,1.33,0.0,3.81,1.8423594908199095,0.0,0.5746468111643062,32.88,0.646,0.159,81.6
+marketing,nemotron-3-ultra-550b,r1_zeroshot,0.7,schema_only,0.792,445,300,0.736,0.767,8.43,1.02,0.0,0.0,3.25,1.3211372058178903,0.0,0.49582090407772045,24.88,0.698,0.149,88.1
+marketing,nemotron-3-ultra-550b,r1_zeroshot,0.2,rule_filtered,0.794,445,296,0.709,0.77,9.75,1.1,0.0,0.0,3.8,1.8415710285825295,0.0,0.5734875488355639,33.53,0.644,0.16,81.2
+marketing,nemotron-3-ultra-550b,r1_zeroshot,0.7,rule_filtered,0.794,445,296,0.737,0.765,8.42,1.02,0.0,0.0,3.25,1.319639903692365,0.0,0.49515779449786235,24.75,0.709,0.147,89.4
+airline,nemotron-3-ultra-550b,r1_zeroshot,0.2,schema_only,0.931,500,300,0.805,0.807,8.13,1.19,0.0,0.33,1.94,1.0319672183570694,0.0,0.6254764833624262,21.7,0.779,0.422,83.7
+airline,nemotron-3-ultra-550b,r1_zeroshot,0.7,schema_only,0.931,500,300,0.823,0.815,7.62,1.2,0.0,0.0,1.94,0.9491831459319074,0.0,0.5860485924972938,7.7,0.758,0.234,81.4
+airline,nemotron-3-ultra-550b,r1_zeroshot,0.2,rule_filtered,0.931,500,300,0.805,0.807,8.13,1.19,0.0,0.33,1.94,1.0319672183570694,0.0,0.6254764833624262,21.7,0.779,0.422,83.7
+airline,nemotron-3-ultra-550b,r1_zeroshot,0.7,rule_filtered,0.931,500,300,0.823,0.815,7.62,1.2,0.0,0.0,1.94,0.9491831459319074,0.0,0.5860485924972938,7.7,0.758,0.234,81.4

@@ -1,0 +1,41 @@
+{
+  "domain": "marketing",
+  "regime": "r1_zeroshot",
+  "requested_rows": 75,
+  "batch": 0,
+  "model_label": "Nemotron",
+  "canonical_model": "nemotron-3-ultra-550b",
+  "model_identity": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": "openrouter",
+  "effort": "reasoning_disabled_requested",
+  "explicit_rule_instructions": true,
+  "collection_method": "api",
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_tokens": 6144,
+  "tools": "none",
+  "prompt_hash": "86398123bbef0a46f0291def8798c5b5586900f7d152294ae145cf6db6b63044",
+  "training_csv_hash": "769f807dc5f223179b50673a240dbfcd1e4652be7b8152b7333b822aa2b855d7",
+  "candidate_rows": 81,
+  "valid_rows": 0,
+  "duplicate_rows": 0,
+  "unique_valid_rows": 0,
+  "rejected_rows": 81,
+  "parse_error": null,
+  "latency_ms": 87295,
+  "fallback_triggered": true,
+  "attempt_errors": [
+    {
+      "provider": "openrouter",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "error": "APIError: The operation was aborted"
+    },
+    {
+      "provider": "huggingface",
+      "model_id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+      "error": "APIStatusError: Error code: 402"
+    }
+  ],
+  "response_hash": "0d2ae2bb2ce52f6763bef648a1d1984f7471b784edc9fc5fb09c4fbe80000236",
+  "recorded_utc": "2026-12-07T16:59:12.649820+00:00"
+}

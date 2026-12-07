@@ -1,0 +1,35 @@
+{
+  "collected_utc": "2026-12-07T19:11:37+00:00",
+  "elicitation_protocol": "40-profile listwise zero-shot batch prompting (0 training rows, 0 labels; separate fresh chat per task)",
+  "models": {
+    "gpt": {
+      "model_identity": "GPT-6.2 (High effort, Temporary Chat ON)",
+      "collection_method": "manual_chat",
+      "web_search": "disabled (verified 0 sources)",
+      "files": [
+        "gpt_marketing_demo_only.csv",
+        "gpt_marketing_full_behavioral.csv",
+        "gpt_airline_full.csv"
+      ],
+      "consistency_check_M15_M24": {
+        "marketing_demo_only": [0.145, 0.145],
+        "marketing_full_behavioral": [0.172, 0.172]
+      }
+    },
+    "qwenmax": {
+      "model_identity": "Qwen3.8-Max (Thinking mode ON)",
+      "collection_method": "manual_chat",
+      "web_search": "disabled (prepended 'NO WEB SEARCH ALLOWED!!!' guardrail; verified 0 sources)",
+      "files": [
+        "qwenmax_marketing_demo_only.csv",
+        "qwenmax_marketing_full_behavioral.csv",
+        "qwenmax_airline_full.csv"
+      ],
+      "consistency_check_M15_M24": {
+        "marketing_demo_only": [0.2159, 0.2159],
+        "marketing_full_behavioral": [0.1361, 0.1361]
+      },
+      "behavioral_trace_observation": "Thinking trace explicitly computed batch-level central tendencies and constructed a zero-shot heuristic scoring/calibration rule across the 40 input profiles (transductive listwise calibration without labels)."
+    }
+  }
+}

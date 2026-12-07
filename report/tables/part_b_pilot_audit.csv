@@ -1,0 +1,15 @@
+Domain,Model,Role,N,Positives,Brier_Score,Brier_Skill_vs_Base,ROC_AUC,Log_Loss,MAE,Mean_Pred_Prob,True_Pos_Rate,Calibration_Bias,Notes
+marketing,baseline_const,Primary,10,1,0.092975,0.0,0.5,0.3378,0.2236,0.1545,0.1,0.0545,Constant training base-rate predictor
+marketing,real_lr_prompt_cols,Reference,10,1,0.12127,-0.3043,0.4444,0.4212,0.2412,0.158,0.1,0.058,Real train LogisticRegression on exact prompt columns
+marketing,real_rf_prompt_cols,Reference,10,1,0.096626,-0.0393,0.6667,0.3235,0.2063,0.1375,0.1,0.0375,Real train RandomForest on exact prompt columns
+marketing,gpt,Primary,10,1,0.085883,0.0763,0.8889,0.3028,0.2038,0.1404,0.1,0.0404,"GPT-6 (Free Web UI, primary reply)"
+marketing,gpt_second_reply,Sensitivity,10,1,0.07978,0.1419,0.8889,0.2817,0.208,0.162,0.1,0.062,"GPT-6 (Free Web UI, secondary reply)"
+marketing,nemotron,Primary,10,1,0.239365,-1.5745,1.0,0.6641,0.4634,0.5228,0.1,0.4228,Nemotron 3 Ultra 550B (OpenRouter API)
+marketing,qwenmax,Primary,10,1,0.27616,-1.9703,1.0,0.753,0.46,0.536,0.1,0.436,Qwen 3.8 Max (Web UI; 126 Sources ON for Marketing)
+airline,baseline_const,Primary,10,7,0.281289,0.0,0.5,0.7561,0.5268,0.433,0.7,-0.267,Constant training base-rate predictor
+airline,real_lr_prompt_cols,Reference,10,7,0.198632,0.2939,0.7143,0.5938,0.3942,0.6438,0.7,-0.0562,Real train LogisticRegression on exact prompt columns
+airline,real_rf_prompt_cols,Reference,10,7,0.131294,0.5332,0.8571,0.4145,0.2961,0.6913,0.7,-0.0087,Real train RandomForest on exact prompt columns
+airline,gpt,Primary,10,7,0.15835,0.4371,0.9048,0.4867,0.357,0.561,0.7,-0.139,"GPT-6 (Free Web UI, primary reply)"
+airline,gpt_second_reply,Sensitivity,10,7,0.14916,0.4697,0.9048,0.4405,0.3,0.694,0.7,-0.006,"GPT-6 (Free Web UI, secondary reply)"
+airline,nemotron,Primary,10,7,0.2295,0.1841,0.619,0.6438,0.45,0.54,0.7,-0.16,Nemotron 3 Ultra 550B (OpenRouter API)
+airline,qwenmax,Primary,10,7,0.304948,-0.0841,0.619,0.8886,0.4392,0.386,0.7,-0.314,Qwen 3.8 Max (Web UI; 126 Sources ON for Marketing)

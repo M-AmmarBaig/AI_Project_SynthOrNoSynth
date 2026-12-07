@@ -2,12 +2,12 @@
 import pandas as pd
 from pathlib import Path
 
-def get_domains(data_root):
+def get_domains(data_root=Path("data/real")):
     data_root = Path(data_root)
-    mkt_tr = pd.read_csv(data_root / 'marketing_train.csv')
-    mkt_te = pd.read_csv(data_root / 'marketing_test.csv')
-    air_tr = pd.read_csv(data_root / 'airline_train.csv')
-    air_te = pd.read_csv(data_root / 'airline_test.csv')
+    mkt_tr = pd.read_csv(data_root / 'marketing' / 'marketing_train.csv')
+    mkt_te = pd.read_csv(data_root / 'marketing' / 'marketing_test.csv')
+    air_tr = pd.read_csv(data_root / 'airline' / 'airline_train.csv')
+    air_te = pd.read_csv(data_root / 'airline' / 'airline_test.csv')
 
     def mkt_inv(d):
         low = d['Income'] < 30000

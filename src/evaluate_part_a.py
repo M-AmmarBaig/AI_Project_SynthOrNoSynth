@@ -6,11 +6,12 @@ from src.benchmark_domains import get_domains
 from src.evaluation_metrics import evaluate_full
 from src.research_controls import validate_schema
 
-BASE = Path("outputs/known_data_v2")
-OUT = Path("outputs/revised_part_a")
+REAL_DIR = Path("data/real")
+SYN_DIR = Path("data/synthetic/part_a")
+OUT = Path("report/tables")
 OUT.mkdir(parents=True, exist_ok=True)
 
-domains = get_domains(BASE / "data/processed")
+domains = get_domains(REAL_DIR)
 
 methods = [
     "naive_independent",
@@ -48,11 +49,9 @@ for domain, cfg in domains.items():
 
         if method.startswith(("gpt_", "nemotron_", "qwenmax_")):
             model, regime = method.split("_", 1)
-            path = OUT / model / f"{domain}_{regime}.csv"
-        elif method == "stratified":
-            path = OUT / "classical" / f"{domain}_{method}_n300.csv"
+            path = SYN_DIR / model / f"{domain}_{regime}.csv"
         else:
-            path = BASE / "data/synthetic_stage1" / f"{domain}_{method}_n300.csv"
+            path = SYN_DIR / "classical" / f"{domain}_{method}_n300.csv"
 
         raw = pd.read_csv(path)[cols]
         valid, reasons = validate_schema(raw, domain)

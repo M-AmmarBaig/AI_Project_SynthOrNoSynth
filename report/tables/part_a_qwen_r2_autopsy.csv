@@ -1,0 +1,23 @@
+Domain,Method,Target_Prev_Real_Pct,Target_Prev_Syn_Pct,LR_Coef_Cosine_vs_Real,Mean_Abs_Target_Rho_Err,Sign_Flips_Count,Sign_Flip_Features,Worst_Target_Rho_Feat,Real_Rho_Worst,Syn_Rho_Worst,Worst_Corr_Pair,Worst_Corr_Pair_Err,Mean_Var_Ratio,Mean_Abs_Var_Ratio_Dev
+marketing,real_matched_n,15.45,13.22,0.7687,0.0493,0,none,NumWebVisitsMonth,0.028,-0.071,Age x Income,0.112,1.02,0.042
+marketing,deep_tvae,15.45,11.19,0.5878,0.0883,1,MntSweetProducts,NumDealsPurchases,-0.037,0.172,MntFishProducts x MntGoldProds,0.283,0.907,0.114
+marketing,gaussian_copula,15.45,15.93,0.5546,0.1015,0,none,NumCatalogPurchases,0.23,0.036,Kidhome x NumCatalogPurchases,0.379,1.015,0.04
+marketing,bayesian_network,15.45,15.25,0.0928,0.0708,0,none,Teenhome,-0.163,0.048,MntSweetProducts x NumStorePurchases,0.334,1.003,0.053
+marketing,gpt_r1_zeroshot,15.45,51.53,0.4427,0.2689,0,none,NumWebVisitsMonth,0.028,-0.484,NumDealsPurchases x NumWebPurchases,0.739,1.014,0.117
+marketing,gpt_r2_fewshot,15.45,16.27,0.2189,0.0631,0,none,Income,0.149,0.313,Kidhome x NumCatalogPurchases,0.732,0.831,0.249
+marketing,nemotron_r1_zeroshot,15.45,40.34,0.1394,0.3764,2,Teenhome; NumCatalogPurchases,NumWebVisitsMonth,0.028,0.774,Income x NumWebVisitsMonth,1.473,1.021,0.317
+marketing,nemotron_r2_fewshot,15.45,19.66,0.3061,0.3563,0,none,Income,0.149,0.67,Income x NumWebVisitsMonth,1.446,0.676,0.383
+marketing,nemotron_r1_zeroshot_t02,15.45,48.47,0.0823,0.4833,4,Teenhome; MntFruits; MntSweetProducts; NumCatalogPurchases,NumCatalogPurchases,0.23,-0.643,Income x NumWebVisitsMonth,1.497,1.11,0.317
+marketing,qwenmax_r1_zeroshot,15.45,37.63,0.4438,0.1288,1,Teenhome,Teenhome,-0.163,0.132,Income x NumWebVisitsMonth,1.045,1.524,0.533
+marketing,qwenmax_r2_fewshot,15.45,16.27,-0.1484,0.1203,0,none,Recency,-0.228,0.046,NumCatalogPurchases x NumWebVisitsMonth,0.821,1.259,0.59
+airline,real_matched_n,43.3,43.05,0.8765,0.0401,0,none,Ease of Online booking,0.182,0.26,Age x Cleanliness,0.122,1.009,0.026
+airline,deep_tvae,43.3,46.1,0.7821,0.0902,0,none,Flight Distance,0.205,0.381,Seat comfort x Cleanliness,0.277,1.235,0.244
+airline,gaussian_copula,43.3,37.97,0.6261,0.1044,0,none,Online boarding,0.539,0.291,Online boarding x Satisfied,0.248,1.019,0.022
+airline,bayesian_network,43.3,48.47,0.8612,0.0604,0,none,Inflight entertainment,0.382,0.229,Age x Seat comfort,0.306,0.996,0.064
+airline,gpt_r1_zeroshot,43.3,60.34,0.4036,0.1114,0,none,Online boarding,0.539,0.25,Inflight wifi service x Ease of Online booking,0.486,1.149,0.334
+airline,gpt_r2_fewshot,43.3,51.19,0.501,0.2375,0,none,Food and drink,0.198,0.586,Ease of Online booking x Inflight entertainment,0.472,0.901,0.212
+airline,nemotron_r1_zeroshot,43.3,51.19,0.2089,0.4775,1,Age,Departure Delay in Minutes,-0.061,-0.818,On-board service x Departure Delay in Minutes,0.913,1.203,0.305
+airline,nemotron_r2_fewshot,43.3,60.68,0.2206,0.2338,0,none,Ease of Online booking,0.182,0.566,On-board service x Cleanliness,0.831,0.951,0.252
+airline,nemotron_r1_zeroshot_t02,43.3,64.41,0.3071,0.4995,0,none,Departure Delay in Minutes,-0.061,-0.827,Ease of Online booking x Cleanliness,0.952,1.195,0.243
+airline,qwenmax_r1_zeroshot,43.3,45.08,0.4248,0.1244,0,none,Online boarding,0.539,0.203,Food and drink x Cleanliness,0.569,1.255,0.276
+airline,qwenmax_r2_fewshot,43.3,43.39,0.1618,0.3136,0,none,Food and drink,0.198,0.73,Ease of Online booking x Cleanliness,0.806,0.928,0.193

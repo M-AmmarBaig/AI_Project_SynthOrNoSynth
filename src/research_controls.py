@@ -1,4 +1,4 @@
-"""Shared controls for the research notebooks; no network calls on import."""
+"""Shared controls for schema validation, parsing, and grouped splitting; no network calls on import."""
 import hashlib
 import json
 import csv
@@ -10,17 +10,6 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def model_registry(enabled_only=True):
-    config = json.loads((ROOT / 'configs/models.json').read_text())
-    models = {}
-    for section in ('active_free_models', 'future_expansion_models', 'models'):
-        for key, value in config.get(section, {}).items():
-            if key in models:
-                raise ValueError(f'Duplicate model key: {key}')
-            models[key] = value
-    return {k: v for k, v in models.items() if v.get('enabled', False) or not enabled_only}
 
 
 def cache_fingerprint(**request):

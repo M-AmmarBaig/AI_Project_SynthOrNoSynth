@@ -1,0 +1,16 @@
+Task,Domain,Model,Type,N,Positives,Brier_Score,Brier_CI_Lo,Brier_CI_Hi,Brier_Skill_vs_Base,ROC_AUC,AUC_CI_Lo,AUC_CI_Hi,Log_Loss,MAE,Mean_Pred_Prob,True_Pos_Rate,Calibration_Bias
+marketing_demo_only,marketing,baseline_const,Baseline,40,5,0.1102,0.0412,0.1793,0.0,0.5,0.5,0.5,0.3803,0.2409,0.1545,0.125,0.0295
+marketing_demo_only,marketing,real_lr,In-Domain Ceiling,40,5,0.1295,0.0648,0.2015,-0.1749,0.5029,0.3071,0.7211,0.4218,0.2619,0.1755,0.125,0.0505
+marketing_demo_only,marketing,real_rf,In-Domain Ceiling,40,5,0.1347,0.0727,0.2054,-0.2219,0.5314,0.243,0.8194,0.4313,0.2723,0.193,0.125,0.068
+marketing_demo_only,marketing,gpt,LLM,40,5,0.1151,0.0534,0.1805,-0.0441,0.6514,0.3657,0.9211,0.3809,0.2421,0.1698,0.125,0.0448
+marketing_demo_only,marketing,qwenmax,LLM,40,5,0.1596,0.1163,0.2025,-0.4475,0.7143,0.4056,0.9799,0.4939,0.3646,0.3533,0.125,0.2283
+marketing_full_behavioral,marketing,baseline_const,Baseline,40,5,0.1102,0.0412,0.1793,0.0,0.5,0.5,0.5,0.3803,0.2409,0.1545,0.125,0.0295
+marketing_full_behavioral,marketing,real_lr,In-Domain Ceiling,40,5,0.0977,0.04,0.1638,0.1134,0.8171,0.6404,0.9543,0.3148,0.1985,0.1354,0.125,0.0104
+marketing_full_behavioral,marketing,real_rf,In-Domain Ceiling,40,5,0.0793,0.0342,0.1287,0.2811,0.9143,0.8171,0.9882,0.2611,0.1872,0.1434,0.125,0.0184
+marketing_full_behavioral,marketing,gpt,LLM,40,5,0.0797,0.0378,0.1294,0.2766,0.8686,0.6591,1.0,0.2856,0.2092,0.1791,0.125,0.0541
+marketing_full_behavioral,marketing,qwenmax,LLM,40,5,0.1004,0.0548,0.1499,0.0897,0.8,0.553,1.0,0.342,0.2464,0.223,0.125,0.098
+airline_full,airline,baseline_const,Baseline,40,17,0.2444,0.2243,0.2646,0.0,0.5,0.5,0.5,0.682,0.4899,0.433,0.425,0.008
+airline_full,airline,real_lr,In-Domain Ceiling,40,17,0.0851,0.0495,0.122,0.652,0.9719,0.92,1.0,0.2884,0.2224,0.4678,0.425,0.0428
+airline_full,airline,real_rf,In-Domain Ceiling,40,17,0.0566,0.0204,0.1154,0.7684,0.9668,0.8826,1.0,0.2157,0.151,0.4088,0.425,-0.0162
+airline_full,airline,gpt,LLM,40,17,0.0937,0.0482,0.1431,0.6165,0.9591,0.8907,1.0,0.3005,0.2176,0.4984,0.425,0.0734
+airline_full,airline,qwenmax,LLM,40,17,0.1647,0.1049,0.2304,0.3261,0.844,0.7096,0.9587,0.5194,0.3375,0.4585,0.425,0.0335

@@ -1,0 +1,9 @@
+batch,temperature,requested,valid,duplicates,rejected,retained,source,provider,status
+marketing_r1_zeroshot_batch1,0.2,75,97,0,12,75,original,openrouter,OK
+marketing_r1_zeroshot_batch2,0.2,75,106,0,6,75,original,openrouter,OK
+marketing_r1_zeroshot_batch3,0.2,75,110,0,1,75,original,openrouter,OK
+marketing_r1_zeroshot_batch4,0.2,75,115,0,1,75,original,openrouter,OK
+airline_r1_zeroshot_batch1,0.2,75,142,0,2,75,original,openrouter,OK
+airline_r1_zeroshot_batch2,0.2,75,143,0,2,75,original,openrouter,OK
+airline_r1_zeroshot_batch3,0.2,75,143,21,1,75,original,openrouter,OK
+airline_r1_zeroshot_batch4,0.2,75,143,0,1,75,original,openrouter,OK

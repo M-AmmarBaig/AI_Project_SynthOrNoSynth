@@ -1,0 +1,5 @@
+Domain,Regime,Temperature,Raw Valid Sum,Within-Batch Dups,Raw Rejected Sum,Consolidated N,Cross-Batch Dups,Schema Valid N,Rule Filtered N,Inv Viol %
+marketing,r1_zeroshot,0.2,428,0,20,300,0,300,296,1.33
+marketing,r1_zeroshot,0.7,984,88,13,300,0,300,300,0.0
+airline,r1_zeroshot,0.2,571,21,6,300,1,300,300,0.0
+airline,r1_zeroshot,0.7,595,0,30,300,0,300,300,0.0
