@@ -1,0 +1,387 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Generative vs.\ Discriminative World Knowledge: Evaluating Frontier LLMs Against Classical Tabular Generators for Synthetic Human Populations and Outcome Prediction}
+
+\author{%
+\IEEEauthorblockN{Muhammad Ammar Baig (mb10030), Humayun Shaikh (hs09949), and Ahmad Ali (sm09649)}
+\IEEEauthorblockA{Department of Computer Science, Habib University, Karachi, Pakistan\\
+CS 351 --- Artificial Intelligence ~\textbar~ Instructor: Bushraa Muhammad Yousuf ~\textbar~ December 2026}
+}
+
+\maketitle
+
+\begin{abstract}
+Organizations increasingly use Large Language Models (LLMs) to simulate human survey respondents and customer populations, yet direct controlled comparisons against classical tabular generators remain rare. We evaluate five classical baselines (Naive Independent, Stratified, Gaussian Copula, Bayesian Network, and Deep TVAE) against three frontier LLM families (GPT-6/6.2, Qwen3.8-Max, and NVIDIA Nemotron 3 Ultra 550B) across two contrasting human domains: Retail Marketing and Airline Passenger Satisfaction. Our study separates \textbf{Part~A (synthetic population generation, 3,589 retained LLM rows across matched $N=295$ evaluations)} from \textbf{Part~B (individual outcome prediction on real held-out profiles, $N=10$ pilot and $N=40$ behavioral ablation)}. We uncover a sharp \emph{generative-versus-discriminative asymmetry}. In Part~A, classical models dominate structural fidelity, achieving 1D marginal similarity of $0.91\text{--}0.97$, correlation error of $1.1\text{--}2.1$, and mean absolute variance-ratio deviation $|\mathrm{VR}-1|$ of $0.02\text{--}0.11$, whereas every LLM exhibits $0.12\text{--}0.59$ dispersion error and loses Marketing behavioral predictive lift under few-shot persona prompting (Qwen3.8-Max collapses from 0.636 to 0.448 AUC due to linear hyperplane inversion). Lowering Nemotron's sampling temperature from $T=0.7$ to $T=0.2$ worsens calibration and structural error on both domains (Airline Brier $0.234 \rightarrow 0.422$). Yet in Part~B, giving the exact same LLMs real behavioral histories transforms their accuracy: on $N=40$ held-out Marketing customers with zero training rows and zero web search, GPT-6.2 improves Brier score from 0.1151 to 0.0797 (paired $\Delta\mathrm{Brier} = -0.0354$, 95\% CI $[-0.0683, -0.0082]$, ROC-AUC 0.869), beating supervised Logistic Regression (0.0977) and tying Random Forest (0.0793). Practitioners should therefore use classical models to synthesize in-domain population tables, while reserving frontier LLMs for zero-shot behavioral scoring and cold-start prototyping.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Synthetic tabular data, large language models, human population simulation, behavioral grounding, temperature sensitivity, Brier calibration, train-on-synthetic test-on-real.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Realistic synthetic human data enables market simulation, privacy-preserving analytics, and product testing before real customer records exist. Classical tabular generators---such as Gaussian Copulas~\cite{patki2016sdv}, Bayesian Networks (PrivBayes)~\cite{zhang2017privbayes}, and Tabular Variational Autoencoders (TVAE)~\cite{xu2019ctgan}---fit explicit joint probability distributions to an existing dataset. They preserve column ranges, correlations, and target base rates tightly, but they are schema-locked: every new product schema requires historical data and model retraining.
+
+Large Language Models (LLMs) promise a schema-agnostic alternative. By reading plain-text column descriptions, an LLM can either generate entire synthetic customer tables~\cite{borisov2023great,seedat2024curatedllm} or predict how an individual person will respond to a campaign or service~\cite{argyle2023outofone,hegselmann2023tabllm}. However, prior audits warn that LLM human simulations often suffer from variance collapse, stereotypical correlations, and prompt sensitivity~\cite{bisbee2024perils}. Moreover, existing studies rarely test the same frontier LLMs on both \emph{generative synthesis} (Part~A) and \emph{discriminative individual prediction} (Part~B) under identical holdout splits, nor do they isolate how much predictive value comes from demographic priors versus behavioral history.
+
+This paper resolves these gaps through a controlled two-part study on two contrasting domains: \textbf{Retail Marketing} (company-specific spending, channel counts, and campaign response) and \textbf{Airline Passenger Satisfaction} (universal travel context, Likert service ratings, and flight delays). We investigate four concrete research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Population Fidelity vs.\ Utility):} How do schema-constrained zero-shot and few-shot LLMs compare against five classical tabular baselines under strict matched-sample-size evaluation?
+  \item \textbf{RQ2 (Behavioral Signal Preservation):} Do synthetic generators capture true behavioral-to-outcome patterns, or do their downstream scores rely mostly on simple demographic stereotypes?
+  \item \textbf{RQ3 (Generation Failure Mechanisms):} How do sampling temperature and few-shot persona prompts affect feature dispersion, correlation alignment, and raw row rejection rates?
+  \item \textbf{RQ4 (Generative vs.\ Discriminative Asymmetry):} When predicting real individual outcomes in Part~B, can zero-shot LLMs match supervised models once full behavioral features are provided?
+\end{itemize}
+
+Our results establish a clear operational boundary: classical models remain superior for generating statistically faithful tables, while frontier LLMs excel as zero-shot discriminative predictors when supplied with behavioral records rather than demographics alone.
+
+\section{Related Work}
+Classical tabular synthesis spans parametric dependency modeling, graphical factorization, and deep generative modeling. The Synthetic Data Vault (SDV) popularized Gaussian Copulas for decoupling marginal distributions from cross-column dependence~\cite{patki2016sdv}. PrivBayes demonstrated that discrete Bayesian Networks capture multi-way categorical and binned interactions accurately~\cite{zhang2017privbayes}. Xu et~al.\ introduced CTGAN and TVAE alongside the Train-on-Synthetic, Test-on-Real (TSTR) evaluation standard, where a downstream classifier trained purely on synthetic rows is tested on real held-out data~\cite{xu2019ctgan}.
+
+Recent work reframes tabular generation as text modeling. GReaT showed that autoregressive language models can learn tabular joint distributions by serializing rows into text~\cite{borisov2023great}, while Curated LLM (CLLM) paired few-shot LLM generation with post-generation filtering to remove noisy records in low-data regimes~\cite{seedat2024curatedllm}. In social science, Argyle et~al.\ proposed demographic conditioning (``silicon sampling'') to mimic survey subgroups~\cite{argyle2023outofone}, and Ge et~al.\ introduced persona-seeded prompting (Persona Hub) to expand synthetic diversity~\cite{ge2024personahub}. Conversely, Bisbee et~al.\ showed that LLM survey replacements exhibit severe variance collapse---producing artificially narrow distributions compared to real humans~\cite{bisbee2024perils}.
+
+On the discriminative side, TabLLM proved that serializing tabular rows into text lets LLMs classify real individuals accurately in zero- and few-shot settings~\cite{hegselmann2023tabllm}. Finally, Peeperkorn et~al.\ demonstrated that sampling temperature acts as a blunt trade-off between repetition at low temperature and structural incoherence at high temperature~\cite{peeperkorn2024temperature}. Building directly on~\cite{patki2016sdv,zhang2017privbayes,xu2019ctgan,borisov2023great,seedat2024curatedllm,argyle2023outofone,bisbee2024perils,ge2024personahub,hegselmann2023tabllm,peeperkorn2024temperature,brier1950verification}, our study unifies classical baselines, multi-regime LLM synthesis, temperature sensitivity, feature-level dispersion forensics, and behavioral-ablation probability scoring under proper Brier calibration~\cite{brier1950verification}.
+
+\section{Methodology and Experimental Protocol}
+
+\subsection{Datasets and Zero-Overlap Splitting}
+We benchmark two real human datasets with contrasting cognitive structure. \textbf{Retail Marketing} contains 19 declared columns: 2 categorical demographics (\textit{Education}, \textit{Marital\_Status}), 4 numeric demographics (\textit{Age}, \textit{Income}, \textit{Kidhome}, \textit{Teenhome}), 12 behavioral features (\textit{Recency}, 2-year spending across 6 product categories, and 5 shopping channel/visit counts), and binary campaign acceptance (\textit{Response}, $15.45\%$ positive). \textbf{Airline Passenger Satisfaction} contains 17 columns: 4 categorical trip attributes (\textit{Gender}, \textit{Customer Type}, \textit{Type of Travel}, \textit{Class}), 2 numeric context columns (\textit{Age}, \textit{Flight Distance}), 8 ordinal 0--5 service ratings, 2 flight delay columns, and binary satisfaction (\textit{Satisfied}, $43.30\%$ positive).
+
+To prevent data leakage from duplicate profiles, both datasets use grouped train/test splits hashed over all non-ID columns (verified by unit tests with exactly 0 overlapping profiles): Marketing splits into 1,764 train and 445 test rows; Airline splits into 2,000 train and 500 test rows.
+
+\subsection{Generators, Prompting Regimes, and Provenance}
+We compare five classical generators fitted exclusively to real training splits: \textit{Naive Independent} (independent column sampling), \textit{Stratified} (empirical sampling conditioned on coarse strata), \textit{Gaussian Copula}~\cite{patki2016sdv}, \textit{Bayesian Network}~\cite{zhang2017privbayes}, and \textit{Deep TVAE}~\cite{xu2019ctgan}. Against these, we evaluate three frontier LLM families across two prompting regimes (4 batches $\times$ 75 rows $= 300$ target rows per cell):
+\begin{itemize}
+  \item \textbf{Regime~1 (Schema-Constrained Zero-Shot):} Provides domain description, exact column headers, allowed categories, and dataset-fitted min/max bounds from \texttt{configs/schemas.json}, with 0 real example rows, 0 target base rates, and 0 correlation specifications.
+  \item \textbf{Regime~2 (Few-Shot Persona-Anchored):} Adds 5 real training seed rows, the real target positive rate, and 75 explicit demographic persona archetypes per batch~\cite{seedat2024curatedllm,ge2024personahub}.
+\end{itemize}
+
+All three Part~A LLMs received byte-identical prompts across all 16 domain--regime--batch cells (verified by matching SHA-256 prompt hashes). Table~\ref{tab:provenance} documents exact model identities and collection surfaces across Parts~A and~B.
+
+\begin{table}[t]
+\centering
+\caption{Model Provenance and Collection Controls Across Part~A and Part~B}
+\label{tab:provenance}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}l l X@{}}
+\toprule
+\textbf{Model Label} & \textbf{Scope} & \textbf{Surface \& Controls} \\
+\midrule
+GPT-6 (Free) & Part~A; B ($N{=}10$) & Web Chat UI; temp.\ uncontrolled; web/memory off where supported; user-reported tier. \\
+GPT-6.2 (High) & Part~B ($N{=}40$) & Web Chat UI; High effort, Temporary Chat ON; verified 0 web sources; M15==M24 exact. \\
+Qwen3.8-Max & Part~A; B (10/40) & Web Chat UI; Thinking ON; web OFF in Part~A \& $N{=}40$ (0 src; 126 Src in $N{=}10$ Mkt). \\
+Nemotron 3U 550B & Part~A ($T{=}.7/.2$); B (10) & OpenRouter API (\texttt{:free}); $\text{top\_p}=1.0$, reasoning OFF, tools=none; $T=0.7$ \& $T=0.2$. \\
+5 Classical & Part~A ($N{=}300$) & In-domain fit on real train splits: Naive, Stratified, Copula~\cite{patki2016sdv}, BN~\cite{zhang2017privbayes}, TVAE~\cite{xu2019ctgan}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validation, Matched-$N$ Arms, and Evaluation Metrics}
+Every raw LLM response passes through a strict CSV parser that strips reasoning blocks and Markdown fences, enforces exact column headers and schema bounds, logs every rejected line with its failure reason, removes within-batch duplicates, and retains up to 75 unique valid rows per batch. To ensure fair sample-size comparisons, Part~A evaluates two equal-$N$ arms: \texttt{schema\_only} (matched $N=295$ across all 11 generators, bounded by Nemotron R2 retaining 295 rows) and \texttt{rule\_filtered} (removing empirical domain-invariant violations such as Marketing total spend $>40\%$ of income or Airline arrival recovery $>60$~min; matched $N=279$ Marketing, $N=281$ Airline).
+
+We quantify synthetic quality across five complementary dimensions~\eqref{eq:ks}--\eqref{eq:brier}. First, \textbf{1D Marginal Fidelity}~\eqref{eq:ks} measures average Kolmogorov--Smirnov similarity across numeric columns $J$, paired with average 1D Total Variation Distance similarity (1D TVD) for categorical columns ($1.0 =$ identical distributions):
+\begin{equation}
+\mathrm{KS}_{\mathrm{sim}} = \frac{1}{|J|} \sum_{j \in J} \left(1 - \sup_{x} \left|F^{\mathrm{real}}_{j}(x) - F^{\mathrm{syn}}_{j}(x)\right|\right).
+\label{eq:ks}
+\end{equation}
+
+Second, \textbf{2D Correlation Error}~\eqref{eq:corr} computes the Frobenius norm between real and synthetic Spearman correlation matrices over all numeric columns (lower is better):
+\begin{equation}
+E_{\mathrm{corr}} = \left\| R^{\mathrm{real}}_{\mathrm{Spearman}} - R^{\mathrm{syn}}_{\mathrm{Spearman}} \right\|_{F}.
+\label{eq:corr}
+\end{equation}
+
+Third, to audit Bisbee-style variance collapse~\cite{bisbee2024perils} without letting collapsed ($<1$) and inflated ($>1$) features cancel out in a signed average, we report per-feature variance ratios and \textbf{Mean Absolute Dispersion Error}~\eqref{eq:ade} ($|\mathrm{VR}-1|$, denoted $\mathrm{ADE}$, ideal $=0$):
+\begin{equation}
+\mathrm{VR}_{j} = \frac{\sigma^{\mathrm{syn}}_{j}}{\sigma^{\mathrm{real}}_{j}}, \qquad \mathrm{ADE} = \frac{1}{|J|} \sum_{j \in J} \left|\mathrm{VR}_{j} - 1\right|.
+\label{eq:ade}
+\end{equation}
+
+Fourth, \textbf{Descriptive Memorization Risk}~\eqref{eq:dcr} computes the 1st-percentile Distance to Closest Record ($\mathrm{DCR\ P01}$) in standardized feature space alongside Exact Train Match \% (note: DCR diagnoses copying, not formal differential privacy):
+\begin{equation}
+\mathrm{DCR}_{i} = \min_{r \in \mathcal{D}_{\mathrm{train}}} \left\| \mathbf{z}^{\mathrm{syn}}_{i} - \mathbf{z}^{\mathrm{real}}_{r} \right\|_{2}.
+\label{eq:dcr}
+\end{equation}
+
+Fifth, \textbf{Downstream Utility and Calibration}~\eqref{eq:brier} train Logistic Regression (LR), Random Forest (RF), and HistGradientBoosting (HGB) classifiers on synthetic rows and evaluate ROC-AUC and \textbf{Brier Score}~\cite{brier1950verification} on the real holdout test set, where Brier Skill Score ($\mathrm{BSS}$) compares against a constant training-base-rate predictor (positive $\mathrm{BSS} =$ beats base rate):
+\begin{equation}
+\mathrm{BS} = \frac{1}{N} \sum_{i=1}^{N} (\hat{p}_{i} - y_{i})^{2}, \qquad \mathrm{BSS} = 1 - \frac{\mathrm{BS}}{\mathrm{BS}_{\mathrm{base}}}.
+\label{eq:brier}
+\end{equation}
+Uncertainty intervals use 1,000 test-set bootstrap resamples (2,000 paired resamples for Part~B $N=40$ behavioral lift).
+
+\begin{table*}[t]
+\centering
+\begin{threeparttable}
+\caption{Part~A Benchmark (\texttt{schema\_only}, Matched $N=295$): Classical Models Lead Structural Fidelity and Dispersion ($|\mathrm{VR}-1|$), While Frontier LLMs Match Linear Utility on Airline but Lose Marketing Behavioral Lift in R2. \textbf{Bold} = Best, \underline{Underlined} = Second-Best per Domain (Excluding Real Ceiling).}
+\label{tab:part_a_main}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l c r r r r r r r r c@{}}
+\toprule
+\textbf{Generator} & \textbf{LR AUC [95\% CI]} & \textbf{RF} & \textbf{HGB} & \textbf{Brier $\downarrow$} & \textbf{1D KS $\uparrow$} & \textbf{1D TVD $\uparrow$} & \textbf{2D Corr $\downarrow$} & \textbf{$|\mathrm{VR}{-}1|$ $\downarrow$} & \textbf{Beh.\ Lift} & \textbf{DCR P01 / Match} \\
+\midrule
+\multicolumn{11}{l}{\textbf{\textit{Panel A: Retail Marketing (Real Train $N=1{,}764$; Holdout $N=445$; Base Rate $=15.45\%$)}}} \\
+\midrule
+\textit{Real Matched-$N$} & \textit{0.795 [0.74,0.85]} & \textit{0.812} & \textit{0.774} & \textit{0.101} & --- & --- & --- & \textit{0.042} & \textit{+0.104} & --- \\
+\cmidrule(lr){1-11}
+Bayesian Network & 0.602 [0.52,0.68] & \underline{0.706} & 0.650 & 0.124 & \textbf{0.967} & \underline{0.965} & 2.07 & 0.053 & -0.050 & 0.72 / 0.0\% \\
+Gaussian Copula & 0.668 [0.60,0.74] & 0.642 & 0.537 & \textbf{0.108} & \underline{0.960} & 0.960 & \underline{1.98} & \underline{0.040} & \textbf{+0.157} & 1.03 / 0.0\% \\
+Deep TVAE & 0.702 [0.61,0.79] & 0.656 & 0.611 & \underline{0.110} & 0.907 & 0.932 & \textbf{1.92} & 0.114 & \underline{+0.117} & 0.77 / 0.0\% \\
+Stratified$^*$ & 0.656 [0.59,0.73] & 0.683 & 0.580 & 0.120 & 0.957 & \textbf{0.968} & \textbf{1.92} & 0.043 & +0.007 & \textbf{0.00 / 2.4\%} \\
+Naive Independent & 0.658 [0.59,0.73] & 0.620 & 0.498 & 0.122 & 0.959 & 0.963 & 7.11 & \textbf{0.038} & +0.027 & 1.68 / 0.0\% \\
+\cmidrule(lr){1-11}
+GPT-6 (R1 Zero) & 0.695 [0.62,0.76] & 0.643 & 0.636 & 0.230 & 0.732 & 0.915 & 4.48 & 0.117 & +0.075 & 1.44 / 0.0\% \\
+GPT-6 (R2 Few) & \underline{0.708} [0.64,0.78] & 0.673 & 0.656 & 0.140 & 0.828 & 0.911 & 5.25 & 0.249 & +0.018 & 1.39 / 0.0\% \\
+Qwen3.8-Max (R1) & 0.636 [0.56,0.71] & 0.575 & 0.598 & 0.123 & 0.750 & 0.803 & 6.16 & 0.533 & +0.034 & 1.93 / 0.0\% \\
+Qwen3.8-Max (R2) & 0.448 [0.37,0.54] & 0.617 & 0.615 & 0.138 & 0.780 & 0.773 & 6.26 & 0.590 & -0.219 & 2.02 / 0.0\% \\
+Nemotron 3U (R1) & \textbf{0.709} [0.64,0.78] & 0.700 & \underline{0.662} & 0.147 & 0.736 & 0.766 & 8.44 & 0.317 & +0.040 & 1.32 / 0.0\% \\
+Nemotron 3U (R2) & 0.685 [0.61,0.75] & \textbf{0.707} & \textbf{0.679} & 0.250 & 0.827 & 0.655 & 8.11 & 0.383 & -0.006 & 1.21 / 0.0\% \\
+\midrule
+\multicolumn{11}{l}{\textbf{\textit{Panel B: Airline Passenger Satisfaction (Real Train $N=2{,}000$; Holdout $N=500$; Base Rate $=43.30\%$)}}} \\
+\midrule
+\textit{Real Matched-$N$} & \textit{0.932 [0.91,0.96]} & \textit{0.954} & \textit{0.954} & \textit{0.098} & --- & --- & --- & \textit{0.026} & \textit{+0.103} & --- \\
+\cmidrule(lr){1-11}
+Bayesian Network & \textbf{0.920} [0.89,0.94] & \textbf{0.938} & \textbf{0.936} & \textbf{0.117} & \underline{0.962} & \underline{0.979} & 1.24 & 0.064 & +0.103 & 0.80 / 0.0\% \\
+Gaussian Copula & 0.899 [0.87,0.93] & 0.870 & 0.817 & 0.132 & 0.961 & 0.971 & \textbf{1.12} & \textbf{0.022} & +0.103 & 1.09 / 0.0\% \\
+Deep TVAE & 0.888 [0.86,0.92] & \underline{0.899} & \underline{0.890} & \underline{0.128} & 0.840 & 0.968 & \underline{1.18} & 0.244 & +0.086 & 0.60 / 0.0\% \\
+Stratified$^*$ & 0.748 [0.70,0.79] & 0.850 & 0.789 & 0.200 & \textbf{0.970} & \textbf{0.983} & 3.02 & \underline{0.029} & -0.076 & 1.06 / 0.0\% \\
+Naive Independent & 0.556 [0.50,0.61] & 0.486 & 0.429 & 0.258 & \underline{0.962} & 0.976 & 3.50 & 0.041 & -0.044 & 1.46 / 0.0\% \\
+\cmidrule(lr){1-11}
+GPT-6 (R1 Zero) & 0.868 [0.83,0.90] & 0.860 & 0.832 & 0.176 & 0.797 & 0.926 & 1.95 & 0.334 & +0.086 & 1.17 / 0.0\% \\
+GPT-6 (R2 Few) & 0.887 [0.86,0.92] & 0.894 & 0.887 & 0.141 & 0.829 & 0.960 & 2.89 & 0.212 & +0.090 & 0.94 / 0.0\% \\
+Qwen3.8-Max (R1) & \underline{0.902} [0.87,0.93] & 0.893 & 0.877 & 0.192 & 0.860 & 0.764 & 2.51 & 0.276 & \underline{+0.122} & 1.39 / 0.0\% \\
+Qwen3.8-Max (R2) & 0.755 [0.71,0.80] & 0.853 & 0.723 & 0.239 & 0.842 & 0.894 & 5.16 & 0.193 & +0.004 & 0.46 / 0.0\% \\
+Nemotron 3U (R1) & 0.759 [0.71,0.80] & 0.765 & 0.685 & 0.233 & 0.822 & 0.817 & 7.61 & 0.305 & +0.062 & 0.95 / 0.0\% \\
+Nemotron 3U (R2) & 0.753 [0.71,0.80] & 0.819 & 0.807 & 0.295 & 0.833 & 0.879 & 4.90 & 0.252 & \textbf{+0.205} & 0.29 / 0.0\% \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\scriptsize
+\item $^*$Stratified copies $2.37\%$ exact Marketing training rows ($\mathrm{DCR\ P01}=0.00$). Rule-filtered matched-$N$ results ($N=279$ Marketing, $N=281$ Airline) preserve identical rankings and are archived in \texttt{report/tables/part\_a\_benchmark.csv}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_part_a_benchmark.pdf}
+\caption{\textbf{Part~A utility and structural fidelity (matched $N=295$).} Classical models achieve far lower correlation error ($1.1\text{--}2.1$ vs.\ $1.9\text{--}8.4$) and higher marginal similarity (KS $0.91\text{--}0.97$ vs.\ $0.73\text{--}0.86$), while frontier LLMs match or approach classical linear ROC-AUC on Airline (Qwen3.8-Max R1 $=0.902$, GPT-6 R2 $=0.887$) and Marketing (Nemotron 3U R1 $=0.709$, GPT-6 R2 $=0.708$). Best tree models (RF/HGB) confirm rank stability except where Qwen3.8-Max collapses in R2 linear AUC.}
+\label{fig:part_a}
+\end{figure*}
+
+\section{Part~A: Synthetic Population Benchmark}
+
+\subsection{Overall Utility vs.\ Structural Fidelity Trade-Off}
+Table~\ref{tab:part_a_main} and Fig.~\ref{fig:part_a} reveal a fundamental split between \emph{statistical structure} and \emph{downstream linear classification utility}. Across both domains, classical tabular generators dominate structural fidelity by a wide margin. On Retail Marketing, Gaussian Copula and Bayesian Networks achieve 1D KS similarity of $0.960\text{--}0.967$, correlation error of $1.98\text{--}2.07$, and mean $|\mathrm{VR}-1|$ of $0.040\text{--}0.053$. By contrast, every LLM yields substantially weaker marginal similarity ($0.732\text{--}0.828$), $2\text{--}4\times$ higher correlation error ($4.48\text{--}8.44$), and $3\text{--}15\times$ higher dispersion error ($0.117\text{--}0.590$).
+
+Yet on downstream TSTR ROC-AUC, frontier LLMs are surprisingly competitive. On Marketing, Nemotron 3 Ultra R1 (0.709, 95\% CI [0.64, 0.78]) and GPT-6 R2 (0.708) slightly edge the best classical model, Deep TVAE (0.702), though classical TVAE and Copula retain far tighter probability calibration (Brier $0.108\text{--}0.110$ vs.\ LLM Brier $0.140\text{--}0.147$). On Airline Satisfaction---where service-rating relationships reflect universal human intuition---Bayesian Networks lead overall (0.920 LR, 0.938 RF, 0.936 HGB vs.\ Real 0.932), while Qwen3.8-Max R1 reaches 0.902 purely zero-shot (matching Gaussian Copula at 0.899) and GPT-6 R2 reaches 0.887 LR / 0.894 RF.
+
+Non-linear tree models (RF and HGB) confirm that these findings are not artifacts of linear evaluation. Airline rankings stay consistent across all three classifiers. On Marketing, Bayesian Networks jump from 0.602 LR to 0.706 RF because tree splits exploit discretized bin structure, while Nemotron R2 reaches 0.707 RF and 0.679 HGB. Evaluating the stricter \texttt{rule\_filtered} arm (matched $N=279$ Marketing, $N=281$ Airline) confirms identical rankings: Marketing leaders remain stable (Nemotron R1 $0.706$, GPT-6 R2 $0.704$), while Airline improves modestly for Bayesian Network ($0.922$), Gaussian Copula ($0.905$), Qwen3.8-Max R1 ($0.903$), and GPT-6 R1 ($0.879$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_behavioral_ablation.pdf}
+\caption{\textbf{Behavioral ablation on synthetic populations (Demographics Only $\rightarrow$ Demographics + Behavior).} Real data gains $+0.104$ AUC on Marketing and $+0.103$ on Airline when behavioral columns are added. Classical Gaussian Copula ($+0.157$ / $+0.103$) and Deep TVAE ($+0.117$ / $+0.086$) preserve this behavioral lift, whereas all three LLMs lose Marketing behavioral lift under R2 few-shot persona prompting (GPT-6 $+0.018$, Nemotron $-0.006$, Qwen3.8-Max $-0.219$).}
+\label{fig:behavioral}
+\end{figure*}
+
+\subsection{Behavioral Pattern Ablation in Synthetic Tables}
+To test RQ2, we compare TSTR classifiers trained on \emph{Demographics Only} (6 features) against classifiers trained on \emph{Demographics + Behavior} (adding 12 spend/channel columns in Marketing and 10 service/delay columns in Airline). As Fig.~\ref{fig:behavioral} shows, behavioral features drive nearly identical real-data predictive lift in both domains: $+0.104$ AUC on Marketing ($0.691 \rightarrow 0.795$) and $+0.103$ AUC on Airline ($0.830 \rightarrow 0.932$).
+
+Classical multivariate models preserve this behavioral signal cleanly: Gaussian Copula achieves $+0.157$ (Marketing) and $+0.103$ (Airline), Deep TVAE achieves $+0.117$ and $+0.086$, and Bayesian Networks match the exact real Airline lift ($+0.103$). By contrast, Stratified sampling fails on behavioral lift ($+0.007$ Marketing, $-0.076$ Airline) because coarse demographic strata do not preserve conditional behavioral covariance.
+
+LLMs diverge sharply across domains and regimes. On Airline, zero-shot Qwen3.8-Max ($+0.122$), GPT-6 R1 ($+0.086$), and GPT-6 R2 ($+0.090$) synthesize genuinely predictive service-rating patterns. On Marketing, however, \textbf{all three LLMs lose behavioral lift in Regime~2 few-shot prompting}: GPT-6 R2 gains only $+0.018$ (its $0.708$ AUC comes almost entirely from demographics at 0.690), Nemotron R2 drops to $-0.006$, and Qwen3.8-Max R2 collapses to $-0.219$. Conditioning LLMs on 75 rigid demographic archetypes anchors age and income while corrupting company-specific spending correlations.
+
+\subsection{Temperature Sensitivity and Qwen3.8-Max R2 Collapse Autopsy}
+To isolate sampling temperature (RQ3), we ran a controlled ablation on the exact Nemotron 3 Ultra 550B model holding prompts (identical SHA-256 hashes), $\text{top\_p}=1.0$, reasoning mode (disabled), and CSV cleaning strictly fixed at $T=0.2$ versus the $T=0.7$ baseline (Table~\ref{tab:temp} and Fig.~\ref{fig:autopsy}a). A high-temperature $T=1.0$ sweep was also attempted but excluded from quantitative tables after repeated 180-second gateway aborts on OpenRouter's degraded \texttt{:free} backend ($\text{status}=-2$), HTTP~402 credit restrictions on Hugging Face Router for the 550B checkpoint, and regional unavailability of NVIDIA NIM in Pakistan.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Nemotron 3 Ultra Temperature Ablation (R1 Zero-Shot, $N=300$): Lowering $T$ to $0.2$ Worsens Fidelity, Calibration, and Repetition}
+\label{tab:temp}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+\textbf{Dom.} & \textbf{$T$} & \textbf{AUC $\uparrow$} & \textbf{Brier $\downarrow$} & \textbf{1D KS $\uparrow$} & \textbf{Corr $\downarrow$} & \textbf{PrevE\%} & \textbf{Dups$^*$} \\
+\midrule
+Mkt & 0.2 & 0.646 & 0.159 & 0.711 & 9.77 & 32.9 & 0/0 \\
+Mkt & 0.7 & \textbf{0.698} & \textbf{0.149} & \textbf{0.736} & \textbf{8.43} & \textbf{24.9} & 88/0 \\
+\midrule
+Air & 0.2 & \textbf{0.779} & 0.422 & 0.805 & 8.13 & 21.7 & 21/1 \\
+Air & 0.7 & 0.758 & \textbf{0.234} & \textbf{0.823} & \textbf{7.62} & \textbf{7.7} & 0/0 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\scriptsize
+\item $^*$Within-batch / cross-batch duplicates logged before retaining 75 unique rows per batch. $T=1.0$ was attempted and excluded due to free-API gateway aborts (Section~IV-C).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_temperature_and_qwen_autopsy.pdf}
+\caption{\textbf{Mechanistic failure diagnostics.} (a) Lowering Nemotron 3 Ultra temperature from $T=0.7$ to $T=0.2$ degrades 2D correlation error, base-rate error, and Brier score across both domains (Airline Brier nearly doubles from $0.234$ to $0.422$). (b) Comparing logistic regression hyperplane alignment (cosine similarity vs.\ real train) explains Qwen3.8-Max's R2 collapse: its linear decision boundary inverts on Marketing ($+0.44 \rightarrow -0.15$) and drops sharply on Airline ($+0.42 \rightarrow +0.16$).}
+\label{fig:autopsy}
+\end{figure*}
+
+Lowering temperature from $T=0.7$ to $T=0.2$ degrades distributional quality on both domains---confirming Peeperkorn et~al.'s warning that temperature acts as a blunt dispersion control~\cite{peeperkorn2024temperature}. On Marketing, $T=0.2$ lowers TSTR AUC from 0.698 to 0.646, increases correlation error from 8.43 to 9.77, doubles target-correlation sign flips from 2 to 4 (flipping \textit{NumCatalogPurchases} from real $+0.230$ to $-0.643$), and introduces $1.33\%$ domain-rule violations. On Airline, $T=0.2$ triggers 21 within-batch duplicates plus 1 cross-batch duplicate, nearly triples base-rate error ($7.7\% \rightarrow 21.7\%$), and nearly doubles Brier error ($0.234 \rightarrow 0.422$). Remarkably, Airline AUC ticks upward ($0.758 \rightarrow 0.779$) despite catastrophic Brier failure---a classic ranking-versus-calibration decoupling driven by cartoonish stereotyping (Nemotron correlates \textit{Departure Delay} with \textit{Satisfied} at $-0.827$ vs.\ real $-0.061$).
+
+Fig.~\ref{fig:autopsy}b diagnoses our sharpest cross-regime anomaly: why \textbf{Qwen3.8-Max collapsed in R2 Few-Shot on both domains} (Marketing AUC $0.636 \rightarrow 0.448$; Airline AUC $0.902 \rightarrow 0.755$) while GPT-6 improved ($0.695 \rightarrow 0.708$; $0.868 \rightarrow 0.887$). Computing cosine similarity between each synthetic LR coefficient vector and the real training hyperplane exposes the exact mechanism: in Marketing R2, Qwen3.8-Max's decision boundary \emph{inverts} ($+0.44 \rightarrow -0.15$), flipping the key predictor \textit{Recency} from real $-0.228$ to $+0.046$ while inflating channel-count standard deviations by $2.2\text{--}2.8\times$ ($|\mathrm{VR}-1|=0.590$). Because RF (0.617) and HGB (0.615) recover much of the signal, this collapse reflects severe behavioral scale distortion and collinearity induced by the 75-archetype prompt. On Airline R2, Qwen3.8-Max similarly over-correlated service ratings (\textit{Food and drink} vs.\ \textit{Satisfied} jumped from real $0.198$ to $0.730$), dropping hyperplane cosine from 0.42 to 0.16. Few-shot persona prompts are therefore not universally beneficial: they can destabilize reasoning-enabled models.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_variance_and_privacy.pdf}
+\caption{\textbf{Hidden dispersion distortion and memorization audit.} (a) Marketing per-feature variance ratios reveal simultaneous mode collapse ($0.2\text{--}0.4$, deep blue) and variance explosion ($2.0\text{--}2.8$, terracotta) in LLMs that cancel out in naive signed mean variance ratios. (b) Mean $|\mathrm{VR}-1|$ exposes $3\text{--}15\times$ higher dispersion error in LLMs ($0.12\text{--}0.59$) than in Copula ($0.02\text{--}0.04$) or Bayesian Networks ($0.05\text{--}0.06$), while Stratified copies $2.37\%$ exact training rows ($\mathrm{DCR\ P01}=0.00$; all LLMs $=0.0\%$).}
+\label{fig:variance}
+\end{figure*}
+
+\subsection{Dispersion Forensics, Raw Attrition, and Privacy Leakage}
+Fig.~\ref{fig:variance} demonstrates why naive mean variance ratios mislead practitioners. On Marketing, Nemotron R1 reports a near-ideal signed mean VR of 1.02, yet Fig.~\ref{fig:variance}a shows simultaneous collapse on \textit{MntMeatProducts} and \textit{MntGoldProds} ($\mathrm{VR}=0.5$) canceling against severe inflation on \textit{NumWebVisitsMonth} ($\mathrm{VR}=1.9$), yielding $|\mathrm{VR}-1|=0.317$---nearly $8\times$ larger than Gaussian Copula (0.040). Every LLM shows pronounced feature-level spread errors, especially on skewed channel counts.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Reconciled Raw LLM Generation Attrition Audit (Rejections and Duplicates Before Final Consolidation)}
+\label{tab:attrition}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Model Condition} & \textbf{Att.} & \textbf{Valid} & \textbf{Dups} & \textbf{Rej.} & \textbf{Ret.\ $N$} \\
+\midrule
+GPT-6 (R1+R2) & 16 & 1,199 & 0 & 0 & 1,199 \\
+Qwen3.8-Max (R1+R2) & 17 & 1,200 & 0 & 75 & 1,200 \\
+Nemotron 3U ($T=0.7$) & 28 & 2,161 & 88 & 43 & 1,190 \\
+Nemotron 3U ($T=0.2$, R1) & 8 & 999 & 21 & 26 & 600 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\scriptsize
+\item Target was 1,200 rows per main model (600 for $T=0.2$ R1). Post-cleaned audits hide these 144 raw rejections and 109 within-batch duplicates.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:attrition} reconciles true raw generation attrition obscured by post-cleaned evaluation tables. Across 17 recorded attempts, Qwen3.8-Max rejected 75 malformed rows (all in Marketing R1); Nemotron at $T=0.7$ required 28 attempts (including 11 recovery runs) with 43 rejected rows and 88 within-batch duplicates, still finishing 5 rows short in R2 per domain. On privacy, \textbf{Stratified sampling is the sole method exhibiting exact training-row copying} (2.37\% exact matches on Marketing, $\mathrm{DCR\ P01}=0.00$), whereas Copula, Bayesian Networks, Deep TVAE, and all three LLMs record $0.0\%$ exact train matches ($\mathrm{DCR\ P01}=0.70\text{--}2.41$).
+
+\begin{table*}[t]
+\centering
+\begin{threeparttable}
+\caption{Part~B Individual Outcome Prediction: Multi-Model Pilot ($N=10$) and Stratified Behavioral Ablation ($N=40$, 0 Web Sources). Adding 12 Behavioral Features Produces Statistically Significant Brier and AUC Gains for Every Model (Paired 95\% CIs Exclude Zero).}
+\label{tab:part_b}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l c c r r c c@{}}
+\toprule
+\textbf{Benchmark Task \& Model} & \textbf{Type} & \textbf{Brier $\downarrow$ [95\% CI]} & \textbf{Skill $\uparrow$} & \textbf{AUC $\uparrow$} & \textbf{Mean (Bias)} & \textbf{Paired Lift ($\Delta\mathrm{Brier} \mid \Delta\mathrm{AUC}$)} \\
+\midrule
+\multicolumn{7}{l}{\textbf{\textit{Part B-2 ($N=40$): Marketing --- 6 Demographics Only ($5/40 = 12.5\%$ Pos; Base Rate $=15.45\%$)}}} \\
+\midrule
+Constant Base Rate & Baseline & \textbf{0.1102} [0.041,0.179] & \textbf{+0.0\%} & 0.500 & 0.154 (+0.029) & --- \\
+Real Train Logistic Reg. & Supervised & 0.1295 [0.065,0.202] & -17.5\% & 0.503 & 0.175 (+0.051) & --- \\
+Real Train Random Forest & Supervised & 0.1347 [0.073,0.205] & -22.2\% & 0.531 & 0.193 (+0.068) & --- \\
+GPT-6.2 (High, Temp. Chat) & LLM & \underline{0.1151} [0.053,0.180] & \underline{-4.4\%} & \underline{0.651} & 0.170 (+0.045) & --- \\
+Qwen3.8-Max (Thinking, 0 Src) & LLM & 0.1596 [0.116,0.203] & -44.8\% & \textbf{0.714} & 0.353 (+0.228) & --- \\
+\midrule
+\multicolumn{7}{l}{\textbf{\textit{Part B-2 ($N=40$): Marketing --- Exact Same 40 Customers + 12 Behavioral Columns (0 Web Sources)}}} \\
+\midrule
+Constant Base Rate & Baseline & 0.1102 [0.041,0.179] & +0.0\% & 0.500 & 0.154 (+0.029) & --- \\
+Real Train Logistic Reg. & Supervised & 0.0977 [0.040,0.164] & +11.3\% & 0.817 & 0.135 (+0.010) & \textbf{-0.032} [-0.070,-0.001] $|$ \textbf{+0.317} \\
+Real Train Random Forest & Supervised & \textbf{0.0793} [0.034,0.129] & \textbf{+28.1\%} & \textbf{0.914} & 0.143 (+0.018) & \textbf{-0.056} [-0.085,-0.030] $|$ \textbf{+0.383} \\
+GPT-6.2 (High, Temp. Chat) & LLM & \underline{0.0797} [0.038,0.129] & \underline{+27.7\%} & \underline{0.869} & 0.179 (+0.054) & \textbf{-0.035} [-0.068,-0.008] $|$ \textbf{+0.217} \\
+Qwen3.8-Max (Thinking, 0 Src) & LLM & 0.1004 [0.055,0.150] & +9.0\% & 0.800 & 0.223 (+0.098) & \textbf{-0.059} [-0.088,-0.031] $|$ \textbf{+0.086} \\
+\midrule
+\multicolumn{7}{l}{\textbf{\textit{Part B-2 ($N=40$): Airline Satisfaction --- All 16 Passenger, Service \& Delay Features ($17/40 = 42.5\%$ Pos)}}} \\
+\midrule
+Constant Base Rate & Baseline & 0.2444 [0.224,0.265] & +0.0\% & 0.500 & 0.433 (+0.008) & --- \\
+Real Train Logistic Reg. & Supervised & \underline{0.0851} [0.050,0.122] & \underline{+65.2\%} & \textbf{0.972} & 0.468 (+0.043) & --- \\
+Real Train Random Forest & Supervised & \textbf{0.0566} [0.020,0.115] & \textbf{+76.8\%} & \underline{0.967} & 0.409 (-0.016) & --- \\
+GPT-6.2 (High, Temp. Chat) & LLM & 0.0937 [0.048,0.143] & +61.7\% & 0.959 & 0.498 (+0.073) & --- \\
+Qwen3.8-Max (Thinking, 0 Src) & LLM & 0.1647 [0.105,0.230] & +32.6\% & 0.844 & 0.459 (+0.034) & --- \\
+\midrule
+\multicolumn{7}{l}{\textbf{\textit{Part B-1 Exploratory Multi-Model Pilot ($N=10$; Includes Nemotron 3 Ultra; Mkt: 6 Demos, 1 Pos; Air: 15 Cols, 7 Pos)}}} \\
+\midrule
+Mkt ($N=10$): Base Rate (Pilot) & Baseline & \underline{0.0930} & \underline{+0.0\%} & 0.500 & 0.154 (+0.054) & Exploratory pilot ($N=10$) \\
+Mkt ($N=10$): GPT-6 (Free UI, Primary) & LLM & \textbf{0.0859} & \textbf{+7.6\%} & \underline{0.889} & 0.140 (+0.040) & Exploratory pilot ($N=10$) \\
+Mkt ($N=10$): Nemotron 3 Ultra 550B (API) & LLM & 0.2394 & -157.4\% & \textbf{1.000} & 0.523 (+0.423) & Exploratory pilot ($N=10$) \\
+Mkt ($N=10$): Qwen3.8-Max (126 Src$^*$) & LLM & 0.2762 & -197.0\% & \textbf{1.000} & 0.536 (+0.436) & Exploratory pilot ($N=10$) \\
+Air ($N=10$): Base Rate (Pilot) & Baseline & 0.2813 & +0.0\% & 0.500 & 0.433 (-0.267) & Exploratory pilot ($N=10$) \\
+Air ($N=10$): GPT-6 (Free UI, Primary) & LLM & \textbf{0.1583} & \textbf{+43.7\%} & \textbf{0.905} & 0.561 (-0.139) & Exploratory pilot ($N=10$) \\
+Air ($N=10$): Nemotron 3 Ultra 550B (API) & LLM & \underline{0.2295} & \underline{+18.4\%} & \underline{0.619} & 0.540 (-0.160) & Exploratory pilot ($N=10$) \\
+Air ($N=10$): Qwen3.8-Max (Thinking UI) & LLM & 0.3049 & -8.4\% & \underline{0.619} & 0.386 (-0.314) & Exploratory pilot ($N=10$) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\scriptsize
+\item Paired lift CIs use 2,000 paired bootstrap resamples over the identical 40 customers (Full $-$ Demo-Only; negative $\Delta\mathrm{Brier} =$ improvement). All 4 models achieve $p < 0.025$ on $\Delta\mathrm{Brier}$ (GPT-6.2: $p=0.002$; Qwen3.8-Max: $p<0.001$). $^*$Qwen Marketing $N=10$ pilot displayed 126 web sources.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_part_b_results.pdf}
+\caption{\textbf{Part~B individual outcome prediction reveals strong discriminative behavioral reasoning.} (a) In the $N=10$ pilot, Nemotron and Qwen suffered severe overconfidence on demographic-only Marketing profiles (Brier $0.24\text{--}0.28$). (b) On the controlled $N=40$ zero-web-search benchmark, no model beats the constant base rate with demographics alone, but adding 12 behavioral features drops GPT-6.2 Brier from $0.115$ to $0.080$ (AUC $0.651 \rightarrow 0.869$)---matching supervised Real RF ($0.079$) completely zero-shot.}
+\label{fig:part_b}
+\end{figure*}
+
+\section{Part~B: Individual Outcome Prediction}
+
+\subsection{Exploratory Multi-Model Pilot ($N=10$)}
+Part~B reverses the task: instead of generating tables, LLMs receive real held-out customer profiles and output calibrated outcome probabilities, scored by Brier score~\cite{brier1950verification} against the constant training base rate (Table~\ref{tab:part_b} and Fig.~\ref{fig:part_b}a). The initial $N=10$ pilot surfaced two diagnostic insights. First, on Airline (where all 15 behavioral, service, and delay features were provided), GPT-6 achieved Brier 0.1583 ($\mathrm{BSS}=+43.7\%$, AUC 0.905), outperforming in-domain Logistic Regression (0.1986) zero-shot, while Nemotron also beat the base rate (0.2295 vs.\ 0.2813). GPT-6 secondary replies confirmed strong run-to-run stability (Pearson $r=0.971$ Marketing, $r=0.897$ Airline).
+
+Second, on Marketing---where the pilot prompt accidentally omitted all 12 behavioral features and sent only 6 demographics---even supervised real LR (0.1213) and RF (0.0966) failed to beat the base rate (0.0930). Meanwhile, Nemotron and Qwen3.8-Max ranked the lone positive profile M07 highest ($\mathrm{AUC}=1.000$) yet failed catastrophically on Brier (0.2394 and 0.2762) due to $+0.42$ to $+0.44$ overconfidence bias.
+
+\subsection{Controlled $N=40$ Behavioral Ablation (Zero Web Sources)}
+Because $N=10$ is underpowered (1 Marketing positive) and Qwen's Marketing pilot UI displayed 126 web sources, we designed a strict, base-rate-stratified \textbf{$N=40$ held-out benchmark} with verified 0 web sources (fresh Temporary Chat on GPT-6.2 High; explicit web-search prohibition on Qwen3.8-Max Thinking). On Marketing, both models scored the exact same 40 customers (5 positives $=12.5\%$) twice: once with 6 demographics only, and once with all 18 demographic plus behavioral columns (Table~\ref{tab:part_b} and Fig.~\ref{fig:part_b}b).
+
+The results confirm RQ4 decisively. With \textbf{demographics only}, not a single model beats the constant base rate (0.1102): real LR (0.1295, AUC 0.503) and real RF (0.1347) behave like coin flips, GPT-6.2 sits at 0.1151 ($\mathrm{BSS}=-4.4\%$), and Qwen3.8-Max suffers $+0.228$ overconfidence bias (0.1596). Adding the \textbf{12 behavioral features} transforms every model with statistically significant paired bootstrap gains (2,000 paired resamples; all 95\% CIs exclude zero):
+\begin{itemize}
+  \item \textbf{GPT-6.2 (Zero-Shot):} Brier drops from 0.1151 to \textbf{0.0797} ($\Delta\mathrm{Brier} = -0.0354$, 95\% CI $[-0.0683, -0.0082]$, $p = 0.002$); ROC-AUC jumps from 0.651 to \textbf{0.869} ($\Delta\mathrm{AUC} = +0.217$, 95\% CI $[+0.055, +0.389]$). With 0 training rows, GPT-6.2 outperforms supervised Real LR (0.0977, AUC 0.817) and virtually ties Real RF (0.0793).
+  \item \textbf{Qwen3.8-Max (Zero-Shot, 0 Sources):} Brier improves from 0.1596 to \textbf{0.1004} ($\Delta\mathrm{Brier} = -0.0592$, 95\% CI $[-0.0877, -0.0314]$, $p < 0.001$), cutting calibration bias more than in half ($+0.228 \rightarrow +0.098$) and lifting AUC to 0.800 ($\Delta\mathrm{AUC} = +0.086$, $p = 0.036$).
+  \item \textbf{Airline Full ($N=40$):} GPT-6.2 achieves Brier \textbf{0.0937} ($\mathrm{BSS}=+61.7\%$, AUC 0.959), closely tracking supervised Real LR (0.0851, AUC 0.972); Qwen3.8-Max reaches Brier 0.1647 ($\mathrm{BSS}=+32.6\%$, AUC 0.844).
+\end{itemize}
+
+\subsection{Consistency \& Transductive Batch-Calibration Mechanism}
+Two behavioral trace audits strengthen Part~B's interpretation. First, the stratified Marketing test split naturally contained one exact duplicate profile pair (\textit{M15 == M24}); both LLMs assigned strictly identical probabilities on both tasks (GPT-6.2: $0.145/0.145$ demo, $0.172/0.172$ full; Qwen3.8-Max: $0.2159/0.2159$ demo, $0.1361/0.1361$ full), verifying deterministic internal consistency. Second, inspecting Qwen3.8-Max's thinking trace revealed that scoring 40 rows in one batch prompted the model to compute unlabeled batch-level central tendencies (mean income, spending quartiles, recency spread) to calibrate relative risk---an implicit \emph{transductive listwise calibration} effect that explains how TabLLM-style batch prompting~\cite{hegselmann2023tabllm} suppresses base-rate drift without seeing labels.
+
+\section{Limitations and Threats to Validity}
+Transparent reporting requires noting five concrete methodological boundaries:
+\begin{enumerate}
+  \item \textbf{Schema-Constrained Zero-Shot Bounds and Rule Injection:} Regime~1 prompts supplied dataset-fitted min/max ranges from \texttt{configs/schemas.json} (e.g., \textit{MntWines} 0--1493), and the Airline prompt explicitly stated that arrival delay cannot recover more than 60~minutes---matching the exact invariant check used for \textit{Inv Viol \%}. Classical baselines never received this rule, directly explaining why all LLMs achieved $0.0\%$ Airline violations versus $1.7\%\text{--}6.4\%$ for classical models. Regime~1 is therefore \emph{schema-constrained zero-shot}, not zero-knowledge cold start.
+  \item \textbf{Collection-Surface and Version Differences:} Part~A ChatGPT (GPT-6 Free) and Qwen3.8-Max ran via browser UIs with uncontrolled temperature and Qwen thinking enabled, whereas Nemotron ran via OpenRouter API ($T=0.7/0.2$, reasoning disabled). Part~B $N=40$ used GPT-6.2 High (Temporary Chat) and Qwen3.8-Max with verified 0 web sources; Nemotron $N=40$ could not be collected because OpenRouter's \texttt{:free} 550B endpoint remained degraded.
+  \item \textbf{Single Generation Round \& $T=1.0$ Exclusion:} Main Part~A tables come from one primary generation round per condition (bootstrap CIs measure test-set and subsampling variance, not multi-run generation variance). Nemotron R2 retained 295 rows (capping matched $N$ at 295), and $T=1.0$ was excluded due to OpenRouter \texttt{:free} 180~s aborts, Hugging Face HTTP~402 billing limits, and NVIDIA NIM geo-restriction.
+  \item \textbf{Part~B Transductive Batch Context \& Pilot Caveats:} Scoring 40 profiles jointly allows unlabeled batch-level normalization (transductive listwise scoring), which may outperform single-row online inference. In the $N=10$ pilot, Marketing contained only 1 positive and Qwen's UI displayed 126 web sources (eliminated in $N=40$).
+  \item \textbf{Scope of Privacy and Neural Baselines:} DCR diagnoses exact/near-record copying rather than formal $(\varepsilon,\delta)$-differential privacy. Our neural baseline is a custom tabular TVAE (not full CTGAN), and 2D correlation error evaluates numeric-by-numeric Spearman pairs while categorical interactions are tested via TSTR.
+\end{enumerate}
+
+\section{Practical Guidelines and Conclusion}
+Together, Parts~A and~B expose an actionable \textbf{generative-versus-discriminative asymmetry} in frontier LLMs. When asked to \emph{invent} realistic customer tables from scratch (Part~A), LLMs distort feature spread ($|\mathrm{VR}-1|=0.12\text{--}0.59$), lose behavioral covariance under rigid few-shot persona prompts, and degrade sharply if temperature is lowered aggressively. Yet when asked to \emph{evaluate} real individuals with behavioral histories (Part~B), GPT-6.2 matches supervised Random Forests and beats Logistic Regression completely zero-shot.
+
+For R\&D practitioners, this yields a clean four-step workflow: (1)~If historical in-domain data exists, use \textbf{Gaussian Copula} or \textbf{Bayesian Networks} (for discrete/survey domains) to synthesize population tables with minimal dispersion distortion and zero exact-row copying---avoid naive stratified resampling due to memorization. (2)~For cold-start schemas with zero historical rows, use a frontier LLM at moderate temperature ($T \approx 0.7$, avoiding $T \le 0.2$) with schema validation, duplicate removal, and per-feature $|\mathrm{VR}-1|$ auditing; validate few-shot persona templates empirically before deploying them on reasoning models. (3)~For individual behavioral scoring without labeled training data, serialize full behavioral histories---never demographics alone---and elicit calibrated probabilities in small standardized batches. (4)~Never rely on a single aggregate metric: always pair downstream AUC with Brier calibration, $|\mathrm{VR}-1|$, and raw generation rejection audits.
+
+Looking forward, hybrid pipelines that couple classical multivariate generators for population structure with frontier LLMs for behavioral outcome elicitation---or that apply post-hoc calibration layers to LLM probability estimates---represent the most promising direction for realistic, low-cost human simulation across unseen domains.
+
+\subsection*{Reproducibility \& Artifacts}
+All code, zero-overlap data splits, raw batch manifests, audit CSVs, and figure builders are publicly archived at \url{https://github.com/M-AmmarBaig/AI_Project_SynthOrNoSynth} (branch \texttt{final}). Every table and figure reproduces deterministically offline via \texttt{python -m unittest discover -s tests -v} (10/10 controls pass), \texttt{python -m src.analysis.evaluate\_part\_a}, \texttt{python -m src.analysis.deep\_part\_a}, and \texttt{python -m src.experiments.part\_b\_n40 --score-only}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

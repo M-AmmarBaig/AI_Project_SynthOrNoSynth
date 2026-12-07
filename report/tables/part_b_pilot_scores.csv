@@ -1,9 +1,0 @@
-dataset,model,profiles,positive_outcomes,brier_score
-marketing,gpt,10,1,0.085883
-marketing,qwenmax,10,1,0.276160
-marketing,nemotron,10,1,0.239365
-marketing,baseline,10,1,0.092975
-airline,gpt,10,7,0.158350
-airline,qwenmax,10,7,0.304948
-airline,nemotron,10,7,0.229500
-airline,baseline,10,7,0.281289

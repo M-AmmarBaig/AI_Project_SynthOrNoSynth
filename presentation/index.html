@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Generative vs. Discriminative World Knowledge — CS 351 Presentation</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-soft: #f7f9fc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --navy: #1e3a5f;
+    --teal: #0d9488;
+    --teal-soft: #ecfdf5;
+    --coral: #dc2626;
+    --coral-soft: #fef2f2;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --blue-soft: #eff6ff;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+    --font: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 12% 10%, #e0ebff 0%, #eef2f7 45%, #e8eef6 100%);
+    font-family: var(--font);
+    color: var(--ink);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Stage wrapper keeps clean 16:9 presentation framing */
+  .viewport {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 22px;
+  }
+
+  .deck {
+    width: min(1320px, 100%);
+    height: min(760px, 100%);
+    background: var(--surface-soft);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.14);
+    display: grid;
+    grid-template-rows: 58px 1fr 48px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Persistent Chapter Tracker Header */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .chapters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .chap-pill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .chap-pill .num {
+    font-size: 10px;
+    opacity: 0.7;
+    font-family: var(--mono);
+  }
+
+  .chap-pill:hover {
+    background: #f1f5f9;
+    color: var(--ink);
+  }
+
+  .chap-pill.passed {
+    color: var(--teal);
+  }
+
+  .chap-pill.active {
+    background: var(--navy);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.22);
+  }
+
+  .chap-pill.active .num { opacity: 0.85; }
+
+  .progress-track {
+    position: absolute;
+    top: 57px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #e2e8f0;
+    z-index: 12;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 7.7%;
+    background: linear-gradient(90deg, var(--blue), var(--teal));
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Slides Container */
+  .slides {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 30px 18px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 22px 28px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(16px) scale(0.992);
+    pointer-events: none;
+    transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Slide Header */
+  .slide-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+
+  h1, h2 {
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  h2 { font-size: 25px; font-weight: 800; }
+
+  .subhead {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Soft Round-Edged Cards & Tabular Grids */
+  .grid { display: grid; gap: 14px; flex: 1; min-height: 0; }
+  .g-2 { grid-template-columns: repeat(2, 1fr); }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .g-4 { grid-template-columns: repeat(4, 1fr); }
+  .g-5 { grid-template-columns: repeat(5, 1fr); }
+  .g-60-40 { grid-template-columns: 1.48fr 1fr; }
+  .g-55-45 { grid-template-columns: 1.24fr 1fr; }
+  .g-42-58 { grid-template-columns: 0.85fr 1.15fr; }
+  .g-rows-2 { grid-template-rows: 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card.soft-blue { background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%); border-color: #dbeafe; }
+  .card.soft-teal { background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%); border-color: #ccfbf1; }
+  .card.soft-coral { background: linear-gradient(180deg, #ffffff 0%, #fef6f6 100%); border-color: #fecaca; }
+  .card.soft-amber { background: linear-gradient(180deg, #ffffff 0%, #fffdf2 100%); border-color: #fde68a; }
+  .card.soft-navy {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 65%, #1e4d6b 100%);
+    color: #ffffff;
+    border: none;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card.soft-navy .card-title { color: #ffffff; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .b-blue { background: var(--blue-soft); color: var(--blue); }
+  .b-teal { background: var(--teal-soft); color: var(--teal); }
+  .b-coral { background: var(--coral-soft); color: var(--coral); }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-purple { background: var(--purple-soft); color: var(--purple); }
+  .b-slate { background: #f1f5f9; color: var(--ink-2); }
+  .b-glass { background: rgba(255,255,255,0.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* Clean Minimalist Tables */
+  table.clean {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+  }
+
+  table.clean th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1.5px solid var(--border);
+    background: #f8fafc;
+  }
+  table.clean th:first-child { border-top-left-radius: 10px; }
+  table.clean th:last-child { border-top-right-radius: 10px; }
+
+  table.clean td {
+    padding: 7.5px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+
+  table.clean tr:last-child td { border-bottom: none; }
+  table.clean tr.hl-teal td { background: #f0fdfa; color: var(--ink); font-weight: 600; }
+  table.clean tr.hl-blue td { background: #eff6ff; color: var(--ink); font-weight: 600; }
+  table.clean tr.hl-coral td { background: #fef2f2; color: #991b1b; font-weight: 600; }
+  table.clean .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 11.5px; }
+
+  /* Big KPI Numbers */
+  .kpi-num {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  /* Crisp Bullet Lists */
+  ul.crisp {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12.8px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  ul.crisp li {
+    position: relative;
+    padding-left: 16px;
+  }
+
+  ul.crisp li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+  ul.crisp.teal li::before { background: var(--teal); }
+  ul.crisp.coral li::before { background: var(--coral); }
+  ul.crisp.amber li::before { background: var(--amber); }
+
+  /* Interactive Segmented Toggle Pills */
+  .seg {
+    display: inline-flex;
+    background: #eef2f6;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 3px;
+    border: 1px solid var(--border);
+  }
+
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .seg button.active {
+    background: var(--surface);
+    color: var(--navy);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Animated Horizontal Bar Charts */
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 148px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.8px;
+  }
+
+  .bar-name {
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    height: 15px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bar-val {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  /* Hero Slide */
+  .hero-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .hero-title {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 14px 0 12px;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(226, 232, 240, 0.9);
+    max-width: 560px;
+  }
+
+  .hero-authors {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 12.5px;
+    color: rgba(226, 232, 240, 0.92);
+  }
+
+  .hero-authors strong { color: #ffffff; }
+
+  /* Animated SVG defaults */
+  svg.diagram { width: 100%; height: 100%; display: block; overflow: visible; }
+  .anim-bar { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1), height 0.9s cubic-bezier(0.22, 1, 0.36, 1), y 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+  .anim-dot { transition: cx 0.95s cubic-bezier(0.22, 1, 0.36, 1), cy 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
+  .anim-line { transition: x2 0.95s cubic-bezier(0.22, 1, 0.36, 1), y2 0.95s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 1s ease; }
+
+  /* Footer Bar */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .slide-counter {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--navy);
+    min-width: 56px;
+    text-align: center;
+  }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    font-size: 11.2px;
+    line-height: 1.42;
+    color: var(--ink-2);
+  }
+  .ref-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+  }
+  .ref-num {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--blue);
+    margin-right: 5px;
+  }
+
+  .callout-strip {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+  .callout-strip.teal { border-left-color: var(--teal); background: #f0fdfa; }
+  .callout-strip.coral { border-left-color: var(--coral); background: #fef2f2; }
+  .callout-strip.amber { border-left-color: var(--amber); background: #fffbeb; }
+
+  /* Print / Export to PDF cleanly */
+  @media print {
+    @page { size: 13.33in 7.5in; margin: 0; }
+    html, body { background: #ffffff; overflow: visible; height: auto; }
+    .viewport { display: block; padding: 0; height: auto; width: auto; }
+    .deck { width: 100%; height: auto; box-shadow: none; border: none; border-radius: 0; display: block; overflow: visible; }
+    .topbar, .progress-track, .footer { display: none !important; }
+    .slides { padding: 0; overflow: visible; }
+    .slide {
+      position: relative !important;
+      inset: auto !important;
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+      page-break-after: always;
+      break-after: page;
+      height: 7.45in;
+      padding: 28px 34px;
+      background: var(--surface-soft);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="deck">
+    <!-- Persistent Chapter Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>SynthOrNoSynth &middot; CS 351</span>
+      </div>
+      <nav class="chapters" id="chapterNav" aria-label="Presentation Chapters">
+        <button class="chap-pill active" data-chap="0" data-slide="0"><span class="num">01</span>Intro</button>
+        <button class="chap-pill" data-chap="1" data-slide="2"><span class="num">02</span>Protocol</button>
+        <button class="chap-pill" data-chap="2" data-slide="4"><span class="num">03</span>Part A</button>
+        <button class="chap-pill" data-chap="3" data-slide="6"><span class="num">04</span>Forensics</button>
+        <button class="chap-pill" data-chap="4" data-slide="9"><span class="num">05</span>Part B</button>
+        <button class="chap-pill" data-chap="5" data-slide="11"><span class="num">06</span>Guidelines</button>
+        <button class="chap-pill" data-chap="6" data-slide="12"><span class="num">07</span>References</button>
+      </nav>
+    </header>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <!-- Slides Stage -->
+    <main class="slides" id="slidesRoot">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide active" data-chap="0">
+        <div class="hero-wrap">
+          <div class="card soft-navy" style="padding: 30px 32px;">
+            <div><span class="badge b-glass">Habib University &middot; CS 351 Artificial Intelligence &middot; Dec 2026</span></div>
+            <h1 class="hero-title">Generative vs. Discriminative World Knowledge</h1>
+            <p class="hero-sub">Evaluating Frontier LLMs Against Classical Tabular Generators for Synthetic Human Populations &amp; Individual Outcome Prediction.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:22px;">
+              <span class="badge b-glass">5 Classical Baselines</span>
+              <span class="badge b-glass">3 Frontier LLM Families</span>
+              <span class="badge b-glass">Zero-Overlap Holdout Protocol</span>
+            </div>
+            <div class="hero-authors">
+              <div><strong>Authors:</strong> Muhammad Ammar Baig (mb10030) &middot; Humayun Shaikh (hs09949) &middot; Ahmad Ali (sm09649)</div>
+              <div><strong>Instructor:</strong> Bushraa Muhammad Yousuf &middot; Dept. of Computer Science</div>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: 1fr 1fr 1fr; gap: 14px;">
+            <div class="card soft-teal" style="justify-content:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div class="kpi-num" style="color:var(--teal);">3,589</div>
+                  <div class="kpi-lbl">Retained LLM rows audited across matched <strong>N = 295</strong> evaluations</div>
+                </div>
+                <span class="badge b-teal">Part A</span>
+              </div>
+            </div>
+            <div class="card soft-blue" style="justify-content:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div class="kpi-num" style="color:var(--blue);">0.115 &rarr; 0.080</div>
+                  <div class="kpi-lbl">GPT-6.2 zero-shot Brier drop (+12 behaviors, <strong>p = 0.002</strong>)</div>
+                </div>
+                <span class="badge b-blue">Part B</span>
+              </div>
+            </div>
+            <div class="card soft-coral" style="justify-content:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div class="kpi-num" style="color:var(--coral);">3&ndash;15&times;</div>
+                  <div class="kpi-lbl">Higher dispersion error (<strong>|VR &minus; 1|</strong>) in LLMs vs. classical models</div>
+                </div>
+                <span class="badge b-coral">Core Finding</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: MOTIVATION & RQs -->
+      <section class="slide" data-chap="0">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 01 &middot; Introduction</div>
+            <h2>Why Benchmark Classical Generators Against Frontier LLMs?</h2>
+            <p class="subhead">Classical models lock to historical schemas; LLMs promise zero-shot synthesis, yet rarely face head-to-head audits across both tasks.</p>
+          </div>
+          <span class="badge b-blue">4 Research Questions</span>
+        </div>
+
+        <div class="grid g-2" style="grid-template-rows: auto 1fr;">
+          <div class="card soft-teal" style="padding:14px 18px;">
+            <div class="card-title" style="margin-bottom:6px;">Classical Tabular Models <span class="badge b-teal">Schema-Locked</span></div>
+            <p style="font-size:12.5px; color:var(--ink-2); line-height:1.45;">Copula, Bayesian Networks, and TVAE learn explicit joint distributions directly from real data &mdash; high fidelity, but require historical rows for every new schema.</p>
+          </div>
+          <div class="card soft-blue" style="padding:14px 18px;">
+            <div class="card-title" style="margin-bottom:6px;">Frontier LLMs <span class="badge b-blue">Schema-Agnostic</span></div>
+            <p style="font-size:12.5px; color:var(--ink-2); line-height:1.45;">Generate tables (<strong>Part A</strong>) or score real individuals (<strong>Part B</strong>) from text descriptions alone &mdash; vulnerable to variance collapse, stereotypes, and prompt instability.</p>
+          </div>
+
+          <div class="card" style="grid-column: span 2; padding:16px 20px;">
+            <div class="card-title" style="margin-bottom:12px;">Our Four Research Questions</div>
+            <div class="grid g-4" style="gap:12px;">
+              <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:14px;">
+                <span class="badge b-blue" style="margin-bottom:8px;">RQ1 &middot; Fidelity vs. Utility</span>
+                <p style="font-size:12.3px; color:var(--ink-2); line-height:1.45;">How do zero-shot &amp; few-shot LLMs compare to 5 classical baselines at exact matched <strong>N = 295</strong>?</p>
+              </div>
+              <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:14px;">
+                <span class="badge b-teal" style="margin-bottom:8px;">RQ2 &middot; Behavioral Signal</span>
+                <p style="font-size:12.3px; color:var(--ink-2); line-height:1.45;">Do synthetic tables preserve behavioral-to-outcome patterns, or only demographic stereotypes?</p>
+              </div>
+              <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:14px;">
+                <span class="badge b-coral" style="margin-bottom:8px;">RQ3 &middot; Failure Mechanisms</span>
+                <p style="font-size:12.3px; color:var(--ink-2); line-height:1.45;">How do sampling temperature and persona prompts shift dispersion, correlations, and rejections?</p>
+              </div>
+              <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:14px;">
+                <span class="badge b-purple" style="margin-bottom:8px;">RQ4 &middot; Task Asymmetry</span>
+                <p style="font-size:12.3px; color:var(--ink-2); line-height:1.45;">Can zero-shot LLMs match supervised classifiers on real profiles once behavioral columns are given?</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: DATASETS & PROTOCOL -->
+      <section class="slide" data-chap="1">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 02 &middot; Methodology &amp; Protocol</div>
+            <h2>Two Contrasting Human Domains &amp; Locked Controls</h2>
+            <p class="subhead">Grouped SHA-hashed splitting guarantees exactly 0 overlapping profiles between train and holdout test sets (10/10 unit tests pass).</p>
+          </div>
+          <span class="badge b-slate">Zero Leakage</span>
+        </div>
+
+        <div class="grid g-55-45">
+          <div class="grid" style="grid-template-rows: 1fr 1fr; gap:14px;">
+            <div class="card soft-blue">
+              <div class="card-title">Domain 1: Retail Marketing <span class="badge b-blue">Company-Specific</span></div>
+              <table class="clean">
+                <tbody>
+                  <tr><td><strong>Columns</strong></td><td class="num">19 cols</td><td>6 Demographics + 12 Spend/Channel + <em>Response</em></td></tr>
+                  <tr><td><strong>Zero-Overlap Split</strong></td><td class="num">1,764 / 445</td><td>Base rate: <strong>15.45%</strong> campaign acceptance</td></tr>
+                  <tr><td><strong>Domain Invariant</strong></td><td class="num">Spend &le; 40%</td><td>Low-income luxury spend &amp; total spend cap</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card soft-amber">
+              <div class="card-title">Domain 2: Airline Satisfaction <span class="badge b-amber">Universal Intuition</span></div>
+              <table class="clean">
+                <tbody>
+                  <tr><td><strong>Columns</strong></td><td class="num">17 cols</td><td>6 Context + 8 Likert (0&ndash;5) + 2 Delays + <em>Satisfied</em></td></tr>
+                  <tr><td><strong>Zero-Overlap Split</strong></td><td class="num">2,000 / 500</td><td>Base rate: <strong>43.30%</strong> satisfied passengers</td></tr>
+                  <tr><td><strong>Domain Invariant</strong></td><td class="num">&Delta;Delay &le; 60m</td><td>Arrival delay cannot recover &gt; 60 min in flight</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Model Provenance Matrix <span class="badge b-slate">Exact Surfaces</span></div>
+            <table class="clean">
+              <thead>
+                <tr><th>Generator / Model</th><th>Scope</th><th>Control Surface</th></tr>
+              </thead>
+              <tbody>
+                <tr class="hl-teal"><td>5 Classical Baselines</td><td>Part A</td><td>Naive, Stratified, Copula, BN, TVAE</td></tr>
+                <tr><td><strong>GPT-6</strong> (Free)</td><td>Part A; B (10)</td><td>Web UI; temp uncontrolled; R1/R2</td></tr>
+                <tr class="hl-blue"><td><strong>GPT-6.2</strong> (High)</td><td>Part B (40)</td><td>Temp. Chat ON; 0 web sources</td></tr>
+                <tr><td><strong>Qwen3.8-Max</strong></td><td>Part A; B (10/40)</td><td>Thinking ON; 0 src (A &amp; N=40)</td></tr>
+                <tr><td><strong>Nemotron 3U 550B</strong></td><td>Part A; B (10)</td><td>OpenRouter API; T=0.7 &amp; T=0.2</td></tr>
+              </tbody>
+            </table>
+            <div class="callout-strip" style="margin-top:auto;">
+              <strong>R1 (Zero-Shot):</strong> Schema bounds only (0 real rows). &nbsp;&bull;&nbsp; <strong>R2 (Few-Shot):</strong> 5 real seeds + base rate + 75 persona archetypes.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: EVALUATION FRAMEWORK -->
+      <section class="slide" data-chap="1">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 02 &middot; Methodology &amp; Protocol</div>
+            <h2>Five Complementary Evaluation Pillars</h2>
+            <p class="subhead">Single metrics hide silent failures &mdash; every table and predictor is audited across structure, spread, privacy, and calibration.</p>
+          </div>
+          <span class="badge b-teal">1,000&ndash;2,000 Bootstraps</span>
+        </div>
+
+        <div class="grid g-5" style="align-items:stretch;">
+          <div class="card soft-teal">
+            <span class="badge b-teal" style="align-self:flex-start; margin-bottom:10px;">01 &middot; 1D Fidelity</span>
+            <div class="kpi-num" style="font-size:24px; color:var(--teal);">KS &amp; TVD</div>
+            <div class="kpi-lbl" style="margin-bottom:12px;">Ideal = <strong>1.00</strong> (&uarr;)</div>
+            <p style="font-size:12px; color:var(--ink-2); line-height:1.5;">Compares every numeric CDF (KS) and categorical distribution (TVD) against real training splits.</p>
+          </div>
+
+          <div class="card soft-blue">
+            <span class="badge b-blue" style="align-self:flex-start; margin-bottom:10px;">02 &middot; 2D Structure</span>
+            <div class="kpi-num" style="font-size:24px; color:var(--blue);">E<sub>corr</sub></div>
+            <div class="kpi-lbl" style="margin-bottom:12px;">Ideal = <strong>0.00</strong> (&darr;)</div>
+            <p style="font-size:12px; color:var(--ink-2); line-height:1.5;">Frobenius norm between real and synthetic Spearman correlation matrices across all numeric pairs.</p>
+          </div>
+
+          <div class="card soft-coral">
+            <span class="badge b-coral" style="align-self:flex-start; margin-bottom:10px;">03 &middot; Dispersion</span>
+            <div class="kpi-num" style="font-size:24px; color:var(--coral);">|VR &minus; 1|</div>
+            <div class="kpi-lbl" style="margin-bottom:12px;">Ideal = <strong>0.00</strong> (&darr;)</div>
+            <p style="font-size:12px; color:var(--ink-2); line-height:1.5;">Mean absolute error of &sigma;<sub>syn</sub>/&sigma;<sub>real</sub>; prevents collapsed (&lt;1) &amp; exploded (&gt;1) columns from canceling out.</p>
+          </div>
+
+          <div class="card soft-amber">
+            <span class="badge b-amber" style="align-self:flex-start; margin-bottom:10px;">04 &middot; Privacy</span>
+            <div class="kpi-num" style="font-size:24px; color:var(--amber);">DCR P01</div>
+            <div class="kpi-lbl" style="margin-bottom:12px;">Exact Match = <strong>0%</strong></div>
+            <p style="font-size:12px; color:var(--ink-2); line-height:1.5;">1st-percentile standardized nearest-neighbor distance to real train rows + exact train-row copy rate.</p>
+          </div>
+
+          <div class="card" style="background:linear-gradient(180deg,#ffffff 0%,#f5f3ff 100%); border-color:#ddd6fe;">
+            <span class="badge b-purple" style="align-self:flex-start; margin-bottom:10px;">05 &middot; Utility &amp; Cal.</span>
+            <div class="kpi-num" style="font-size:24px; color:var(--purple);">TSTR &amp; BS</div>
+            <div class="kpi-lbl" style="margin-bottom:12px;">AUC (&uarr;) &middot; Brier (&darr;)</div>
+            <p style="font-size:12px; color:var(--ink-2); line-height:1.5;">Train LR, RF, HGB on synthetic; test on real holdout. Brier Skill Score measures gain over base rate.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: PART A BENCHMARK (INTERACTIVE ANIMATED CHART) -->
+      <section class="slide" data-chap="2" id="slidePartA">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 03 &middot; Part A Synthetic Population Benchmark</div>
+            <h2>Classical Models Lead Fidelity; Frontier LLMs Rival Linear Utility</h2>
+            <p class="subhead">Matched <strong>N = 295</strong> (<code>schema_only</code>). Toggle domains to inspect TSTR ROC-AUC alongside structural fidelity.</p>
+          </div>
+          <div class="seg" id="partAToggle">
+            <button class="active" data-dom="marketing">Retail Marketing</button>
+            <button data-dom="airline">Airline Satisfaction</button>
+          </div>
+        </div>
+
+        <div class="grid g-55-45">
+          <div class="card">
+            <div class="card-title">
+              <span id="partAChartTitle">Downstream TSTR Logistic ROC-AUC (Marketing)</span>
+              <span class="badge b-slate" id="partARealBadge">Real Ceiling: 0.795</span>
+            </div>
+            <div class="bar-list" id="partABars"></div>
+            <div style="display:flex; gap:14px; font-size:11px; color:var(--muted); margin-top:8px;">
+              <span><strong style="color:var(--teal);">&#9632;</strong> Classical Generator</span>
+              <span><strong style="color:var(--blue);">&#9632;</strong> Frontier LLM</span>
+              <span><strong style="color:var(--coral);">&#9632;</strong> R2 Collapse / Leakage</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Structural Fidelity Scorecard <span class="badge b-teal">Classical Wins 4/4</span></div>
+            <table class="clean" id="partATable">
+              <thead>
+                <tr><th>Generator</th><th class="num">Brier &darr;</th><th class="num">1D KS &uarr;</th><th class="num">Corr &darr;</th><th class="num">|VR&minus;1| &darr;</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="callout-strip teal" id="partANote" style="margin-top:auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: BEHAVIORAL ABLATION (ANIMATED DUMBBELL SVG) -->
+      <section class="slide" data-chap="2" id="slideBehav">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 03 &middot; RQ2 Behavioral Signal Preservation</div>
+            <h2>R2 Persona Prompting Erases Marketing Behavioral Lift in All LLMs</h2>
+            <p class="subhead">Adding 12 behavioral features adds <strong>+0.104</strong> AUC on real data &mdash; Copula &amp; TVAE preserve it, while every LLM stalls or collapses in R2.</p>
+          </div>
+          <span class="badge b-coral">Marketing R2 Collapse</span>
+        </div>
+
+        <div class="grid g-60-40">
+          <div class="card">
+            <div class="card-title">
+              <span>Retail Marketing: Demographics Only &rarr; +12 Behavioral Features</span>
+              <span class="badge b-slate">Animated Dumbbell</span>
+            </div>
+            <div style="flex:1; min-height:0;">
+              <svg class="diagram" id="dumbbellSvg" viewBox="0 0 640 365"></svg>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: auto 1fr; gap:14px;">
+            <div class="card soft-teal">
+              <div class="card-title">Airline Contrast <span class="badge b-teal">Universal Domain</span></div>
+              <table class="clean">
+                <thead><tr><th>Generator</th><th class="num">Demo</th><th class="num">Full</th><th class="num">Lift</th></tr></thead>
+                <tbody>
+                  <tr class="hl-teal"><td>Real Matched-N</td><td class="num">0.829</td><td class="num">0.932</td><td class="num">+0.103</td></tr>
+                  <tr><td>Bayesian Net / Copula</td><td class="num">0.817</td><td class="num">0.920</td><td class="num">+0.103</td></tr>
+                  <tr><td>Qwen3.8-Max (R1)</td><td class="num">0.780</td><td class="num">0.902</td><td class="num">+0.122</td></tr>
+                  <tr><td>GPT-6 (R2 Few)</td><td class="num">0.797</td><td class="num">0.887</td><td class="num">+0.090</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card soft-coral" style="justify-content:center;">
+              <div class="card-title">Why Marketing R2 Fails</div>
+              <ul class="crisp coral">
+                <li><strong>GPT-6 R2 (0.708):</strong> 97% of utility comes from demographics alone (0.690 &rarr; 0.708; lift <strong>+0.018</strong>).</li>
+                <li><strong>Nemotron R2:</strong> Negative behavioral lift (<strong>&minus;0.006</strong>).</li>
+                <li><strong>Qwen3.8-Max R2:</strong> Drops <strong>&minus;0.219</strong> AUC once spending &amp; channel columns enter.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: TEMPERATURE ABLATION -->
+      <section class="slide" data-chap="3" id="slideTemp">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 04 &middot; Failure Forensics (RQ3)</div>
+            <h2>Lowering Temperature (T = 0.7 &rarr; 0.2) Degrades Fidelity &amp; Calibration</h2>
+            <p class="subhead">Controlled Nemotron 3 Ultra 550B ablation (identical SHA-256 R1 prompts, <code>top_p=1.0</code>, reasoning OFF, matched <strong>N = 300</strong>).</p>
+          </div>
+          <span class="badge b-amber">Peeperkorn et al. [10]</span>
+        </div>
+
+        <div class="grid g-55-45">
+          <div class="card">
+            <div class="card-title">Animated Metric Shift: T = 0.7 (Baseline) &rarr; T = 0.2 (Low-T)</div>
+            <div style="flex:1; min-height:0;">
+              <svg class="diagram" id="tempSvg" viewBox="0 0 600 350"></svg>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: auto 1fr auto; gap:12px;">
+            <div class="card">
+              <div class="card-title">Controlled Ablation Table <span class="badge b-slate">N = 300</span></div>
+              <table class="clean">
+                <thead>
+                  <tr><th>Domain</th><th class="num">T</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">Corr</th><th class="num">Dups</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Marketing</td><td class="num">0.7</td><td class="num"><strong>0.698</strong></td><td class="num"><strong>0.149</strong></td><td class="num"><strong>8.43</strong></td><td class="num">0/0</td></tr>
+                  <tr class="hl-coral"><td>Marketing</td><td class="num">0.2</td><td class="num">0.646</td><td class="num">0.159</td><td class="num">9.77</td><td class="num">0/0</td></tr>
+                  <tr><td>Airline</td><td class="num">0.7</td><td class="num">0.758</td><td class="num"><strong>0.234</strong></td><td class="num"><strong>7.62</strong></td><td class="num">0/0</td></tr>
+                  <tr class="hl-coral"><td>Airline</td><td class="num">0.2</td><td class="num">0.779</td><td class="num">0.422</td><td class="num">8.13</td><td class="num">21/1</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card soft-amber" style="justify-content:center;">
+              <ul class="crisp amber">
+                <li><strong>Ranking&ndash;Calibration Decoupling:</strong> Airline AUC rises (+0.021) even as Brier nearly doubles (<strong>0.234 &rarr; 0.422</strong>) via cartoon delay stereotypes (<em>r</em> = &minus;0.827 vs. real &minus;0.061).</li>
+                <li><strong>Sign Flips &amp; Repetition:</strong> Marketing doubles sign flips (2 &rarr; 4); Airline adds 21 within-batch + 1 cross-batch duplicates.</li>
+              </ul>
+            </div>
+
+            <div class="callout-strip">
+              <strong>T = 1.0 Exclusion:</strong> Attempted &amp; excluded due to OpenRouter <code>:free</code> 180s gateway aborts, HF HTTP 402, and NVIDIA NIM regional restriction.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: QWEN R2 COLLAPSE AUTOPSY -->
+      <section class="slide" data-chap="3" id="slideQwen">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 04 &middot; Failure Forensics (RQ3)</div>
+            <h2>Why Did Qwen3.8-Max Collapse Under Few-Shot Persona Prompting?</h2>
+            <p class="subhead">While GPT-6 improved in R2 (+0.013 Mkt, +0.019 Air), Qwen3.8-Max inverted its linear decision boundary on Marketing.</p>
+          </div>
+          <span class="badge b-coral">Hyperplane Inversion</span>
+        </div>
+
+        <div class="grid g-42-58">
+          <div class="card soft-coral">
+            <div class="card-title">LR Hyperplane Alignment (Cosine vs. Real)</div>
+            <div style="flex:1; min-height:0;">
+              <svg class="diagram" id="vectorSvg" viewBox="0 0 420 340"></svg>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: auto 1fr; gap:14px;">
+            <div class="card">
+              <div class="card-title">Autopsy Forensics: GPT-6 vs. Qwen3.8-Max (R1 &rarr; R2)</div>
+              <table class="clean">
+                <thead>
+                  <tr><th>Model &amp; Domain</th><th class="num">LR AUC</th><th class="num">RF AUC</th><th class="num">Cosine</th><th class="num">|VR&minus;1|</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="hl-blue"><td>GPT-6 Mkt (R1 &rarr; R2)</td><td class="num">0.695 &rarr; 0.708</td><td class="num">0.643 &rarr; 0.673</td><td class="num">+0.44 &rarr; +0.22</td><td class="num">0.12 &rarr; 0.25</td></tr>
+                  <tr class="hl-blue"><td>GPT-6 Air (R1 &rarr; R2)</td><td class="num">0.868 &rarr; 0.887</td><td class="num">0.860 &rarr; 0.894</td><td class="num">+0.40 &rarr; <strong>+0.50</strong></td><td class="num">0.33 &rarr; 0.21</td></tr>
+                  <tr class="hl-coral"><td>Qwen3.8 Mkt (R1 &rarr; R2)</td><td class="num">0.636 &rarr; <strong>0.448</strong></td><td class="num">0.575 &rarr; 0.617</td><td class="num">+0.44 &rarr; <strong>&minus;0.15</strong></td><td class="num">0.53 &rarr; <strong>0.59</strong></td></tr>
+                  <tr><td>Qwen3.8 Air (R1 &rarr; R2)</td><td class="num">0.902 &rarr; 0.755</td><td class="num">0.893 &rarr; 0.853</td><td class="num">+0.42 &rarr; +0.16</td><td class="num">0.28 &rarr; 0.19</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card" style="justify-content:center;">
+              <div class="card-title">Three-Part Collapse Mechanism</div>
+              <ul class="crisp coral">
+                <li><strong>Key Predictor Flip:</strong> <em>Recency</em> vs. <em>Response</em> flips from real <strong>&minus;0.228</strong> to <strong>+0.046</strong> in Marketing R2.</li>
+                <li><strong>Scale Explosion:</strong> Channel-count standard deviations inflate <strong>2.2&ndash;2.8&times;</strong> under 75 rigid archetypes, destabilizing linear boundaries.</li>
+                <li><strong>Non-Linear Recovery:</strong> Random Forest recovers to <strong>0.617</strong>, proving the signal was warped by collinearity &amp; scale rather than total randomness.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: DISPERSION & PRIVACY -->
+      <section class="slide" data-chap="3" id="slideDisp">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 04 &middot; Dispersion Forensics &amp; Privacy Audit</div>
+            <h2>Why Mean Variance Ratio Misleads &mdash; and Who Copies Real Data</h2>
+            <p class="subhead">Simultaneous mode collapse and variance explosion cancel out in signed means; only Stratified sampling leaks exact training rows.</p>
+          </div>
+          <span class="badge b-purple">|VR &minus; 1| Audit</span>
+        </div>
+
+        <div class="grid g-55-45">
+          <div class="card">
+            <div class="card-title">Marketing Mean Absolute Dispersion Error |VR &minus; 1| (&darr; Better)</div>
+            <div class="bar-list" id="dispBars"></div>
+            <div class="callout-strip amber" style="margin-top:10px;">
+              <strong>Cancellation Trap:</strong> Nemotron R1 shows a nearly ideal signed mean VR = <strong>1.02</strong>, yet collapses <em>Meat/Gold</em> (0.5&times;) while inflating <em>Web Visits</em> (1.9&times;) &rarr; true <strong>|VR &minus; 1| = 0.317</strong> (8&times; Copula!).
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: 1fr 1fr; gap:14px;">
+            <div class="card soft-coral">
+              <div class="card-title">Memorization Audit <span class="badge b-coral">DCR P01</span></div>
+              <div style="display:flex; align-items:baseline; gap:14px; margin:4px 0 8px;">
+                <div class="kpi-num" style="color:var(--coral);">2.37%</div>
+                <div style="font-size:12.5px; color:var(--ink-2);">Exact Marketing training rows copied by <strong>Stratified</strong> (<code>DCR P01 = 0.00</code>)</div>
+              </div>
+              <p style="font-size:12px; color:var(--ink-2); line-height:1.45;">Copula, Bayesian Network, Deep TVAE, and all 3 LLMs record <strong>0.0% exact train matches</strong> (<code>DCR P01 = 0.70&ndash;2.41</code>).</p>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Hidden Raw LLM Attrition <span class="badge b-slate">Pre-Cleaning</span></div>
+              <table class="clean">
+                <thead><tr><th>Model</th><th class="num">Att.</th><th class="num">Dups</th><th class="num">Rej.</th><th class="num">Ret. N</th></tr></thead>
+                <tbody>
+                  <tr><td>GPT-6 (R1+R2)</td><td class="num">16</td><td class="num">0</td><td class="num">0</td><td class="num">1,199</td></tr>
+                  <tr><td>Qwen3.8-Max</td><td class="num">17</td><td class="num">0</td><td class="num"><strong>75</strong></td><td class="num">1,200</td></tr>
+                  <tr><td>Nemotron (T=0.7)</td><td class="num"><strong>28</strong></td><td class="num"><strong>88</strong></td><td class="num">43</td><td class="num">1,190</td></tr>
+                  <tr><td>Nemotron (T=0.2)</td><td class="num">8</td><td class="num">21</td><td class="num">26</td><td class="num">600</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PART B N=40 RESULTS (INTERACTIVE ANIMATED CHART) -->
+      <section class="slide" data-chap="4" id="slidePartB">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 05 &middot; Part B Individual Outcome Prediction (RQ4)</div>
+            <h2>Zero-Shot GPT-6.2 Matches Supervised Random Forest With Behavior</h2>
+            <p class="subhead">Stratified <strong>N = 40</strong> holdout benchmark (verified <strong>0 web sources</strong>). Every paired behavioral lift 95% CI excludes zero.</p>
+          </div>
+          <div class="seg" id="partBToggle">
+            <button class="active" data-view="mkt">Marketing: Demo &rarr; Full</button>
+            <button data-view="air">Airline Full (N=40)</button>
+            <button data-view="pilot">N=10 Pilot</button>
+          </div>
+        </div>
+
+        <div class="grid g-55-45">
+          <div class="card">
+            <div class="card-title">
+              <span id="partBChartTitle">Marketing Brier Score (&darr; Better): 6 Demos vs. +12 Behavioral</span>
+              <span class="badge b-blue" id="partBChartBadge">Base Rate = 0.1102</span>
+            </div>
+            <div style="flex:1; min-height:0;">
+              <svg class="diagram" id="partBSvg" viewBox="0 0 600 355"></svg>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-rows: auto 1fr; gap:14px;">
+            <div class="card soft-blue">
+              <div class="card-title">Paired Bootstrap Lift (2,000 Resamples) <span class="badge b-blue">All p &lt; 0.025</span></div>
+              <table class="clean">
+                <thead><tr><th>Model</th><th class="num">&Delta;Brier [95% CI]</th><th class="num">Full AUC</th><th class="num">p-val</th></tr></thead>
+                <tbody>
+                  <tr class="hl-blue"><td><strong>GPT-6.2 (0-Shot)</strong></td><td class="num"><strong>&minus;0.035</strong> [&minus;.068,&minus;.008]</td><td class="num"><strong>0.869</strong></td><td class="num">0.002</td></tr>
+                  <tr><td>Qwen3.8 (0 Src)</td><td class="num">&minus;0.059 [&minus;.088,&minus;.031]</td><td class="num">0.800</td><td class="num">&lt;.001</td></tr>
+                  <tr class="hl-teal"><td>Real RF (Ceiling)</td><td class="num">&minus;0.056 [&minus;.085,&minus;.030]</td><td class="num">0.914</td><td class="num">&lt;.001</td></tr>
+                  <tr><td>Real LR (Ceiling)</td><td class="num">&minus;0.032 [&minus;.070,&minus;.001]</td><td class="num">0.817</td><td class="num">0.023</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card soft-teal" style="justify-content:center;">
+              <div class="card-title">Key Part B Breakthroughs</div>
+              <ul class="crisp teal">
+                <li><strong>Demographics Alone Fail:</strong> Not a single model (not even Real RF/LR!) beats the constant base rate (0.1102) on 6 demographics.</li>
+                <li><strong>Zero-Shot Parity:</strong> With +12 behaviors &amp; 0 training rows, GPT-6.2 hits <strong>0.0797</strong> Brier (beats Real LR 0.0977; ties Real RF 0.0793).</li>
+                <li><strong>Airline Confirmation:</strong> GPT-6.2 reaches <strong>0.0937</strong> Brier (<strong>+61.7%</strong> Skill, <strong>0.959</strong> AUC).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: CONSISTENCY & TRANSDUCTIVE MECHANISM -->
+      <section class="slide" data-chap="4">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 05 &middot; Mechanistic Verification</div>
+            <h2>Deterministic Consistency &amp; Transductive Batch Calibration</h2>
+            <p class="subhead">Auditing natural duplicate profiles and Qwen3.8-Max's thinking trace reveals <em>how</em> zero-shot LLMs stay calibrated.</p>
+          </div>
+          <span class="badge b-purple">Trace Forensics</span>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card soft-blue">
+            <div class="card-title">Natural Duplicate Check: Profile M15 == M24 <span class="badge b-blue">100% Exact</span></div>
+            <p style="font-size:12.8px; color:var(--ink-2); line-height:1.5; margin-bottom:14px;">The stratified Marketing holdout split contained one naturally identical customer pair (<code>M15</code> and <code>M24</code>). Both frontier models assigned strictly identical probabilities across both runs:</p>
+            <table class="clean">
+              <thead><tr><th>Model</th><th>Task</th><th class="num">M15</th><th class="num">M24</th><th class="num">Diff</th></tr></thead>
+              <tbody>
+                <tr class="hl-blue"><td>GPT-6.2 (High)</td><td>Demo Only</td><td class="num">0.1450</td><td class="num">0.1450</td><td class="num">0.0000</td></tr>
+                <tr class="hl-blue"><td>GPT-6.2 (High)</td><td>+12 Behavioral</td><td class="num">0.1720</td><td class="num">0.1720</td><td class="num">0.0000</td></tr>
+                <tr><td>Qwen3.8-Max</td><td>Demo Only</td><td class="num">0.2159</td><td class="num">0.2159</td><td class="num">0.0000</td></tr>
+                <tr><td>Qwen3.8-Max</td><td>+12 Behavioral</td><td class="num">0.1361</td><td class="num">0.1361</td><td class="num">0.0000</td></tr>
+              </tbody>
+            </table>
+            <div class="callout-strip" style="margin-top:auto;">
+              Confirms structured, deterministic scoring rather than noisy stochastic guessing.
+            </div>
+          </div>
+
+          <div class="card soft-teal">
+            <div class="card-title">Transductive Listwise Calibration <span class="badge b-teal">No Labels Seen</span></div>
+            <p style="font-size:12.8px; color:var(--ink-2); line-height:1.5; margin-bottom:14px;">Inspecting Qwen3.8-Max's reasoning trace showed that passing 40 unlabeled profiles together triggered implicit cohort normalization:</p>
+            <div class="grid" style="grid-template-rows: repeat(3, auto); gap:10px;">
+              <div style="background:#ffffff; border:1px solid #ccfbf1; border-radius:12px; padding:11px 14px; font-size:12.3px;">
+                <strong style="color:var(--teal);">1. Cohort Statistics:</strong> Computes unlabeled batch mean income, spending quartiles, and recency distribution.
+              </div>
+              <div style="background:#ffffff; border:1px solid #ccfbf1; border-radius:12px; padding:11px 14px; font-size:12.3px;">
+                <strong style="color:var(--teal);">2. Relative Risk Ranking:</strong> Scores each customer relative to peers in the batch (suppressing extreme base-rate drift).
+              </div>
+              <div style="background:#ffffff; border:1px solid #ccfbf1; border-radius:12px; padding:11px 14px; font-size:12.3px;">
+                <strong style="color:var(--amber);">3. Honest Caveat:</strong> Listwise batch scoring may outperform single-row online inference &mdash; an important boundary for production APIs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PRACTICAL GUIDELINES & LIMITATIONS -->
+      <section class="slide" data-chap="5">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 06 &middot; Synthesis &amp; Practitioner Playbook</div>
+            <h2>The Generative vs. Discriminative Asymmetry</h2>
+            <p class="subhead">Use classical models to <strong>invent populations</strong>; reserve frontier LLMs to <strong>evaluate real behavioral profiles</strong>.</p>
+          </div>
+          <span class="badge b-teal">4-Step Playbook</span>
+        </div>
+
+        <div class="grid" style="grid-template-rows: 1fr auto; gap:14px;">
+          <div class="grid g-2">
+            <div class="card soft-teal">
+              <div class="card-title">1. Historical Data Available? <span class="badge b-teal">Classical Synthesis</span></div>
+              <ul class="crisp teal">
+                <li>Use <strong>Gaussian Copula</strong> (continuous) or <strong>Bayesian Networks</strong> (discrete/survey) for lowest correlation &amp; dispersion error.</li>
+                <li>Avoid naive <strong>Stratified</strong> resampling &mdash; it copies exact training rows (2.37%).</li>
+              </ul>
+            </div>
+
+            <div class="card soft-blue">
+              <div class="card-title">2. Zero-Shot Individual Scoring? <span class="badge b-blue">Frontier LLM</span></div>
+              <ul class="crisp">
+                <li>Serialize <strong>full behavioral history</strong> &mdash; never demographics alone.</li>
+                <li>Score in small standardized batches (20&ndash;40 profiles) to anchor relative calibration.</li>
+              </ul>
+            </div>
+
+            <div class="card soft-amber">
+              <div class="card-title">3. Cold-Start Schema Synthesis? <span class="badge b-amber">Guarded LLM</span></div>
+              <ul class="crisp amber">
+                <li>Generate at moderate temperature (<strong>T &approx; 0.7</strong>; avoid T &le; 0.2).</li>
+                <li>Always wrap with schema validation, deduplication, and per-feature <strong>|VR &minus; 1|</strong> checks; test persona prompts before deploying on reasoning models.</li>
+              </ul>
+            </div>
+
+            <div class="card" style="background:linear-gradient(180deg,#ffffff 0%,#f5f3ff 100%); border-color:#ddd6fe;">
+              <div class="card-title">4. Never Trust One Metric <span class="badge b-purple">Hybrid Future</span></div>
+              <ul class="crisp">
+                <li>Always report <strong>TSTR AUC + Brier + |VR &minus; 1| + Raw Rejections</strong> together.</li>
+                <li><strong>Best Next Architecture:</strong> Classical copula/BN population backbone paired with LLM behavioral outcome elicitation.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout-strip">
+            <strong>Key Limitations:</strong> R1 supplied dataset min/max bounds &amp; Airline delay rule (schema-constrained zero-shot); Part A chat UIs had uncontrolled temperature vs. API Nemotron; single main generation round; DCR is descriptive copying risk (not formal DP); TVAE used instead of full CTGAN.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: REFERENCES & REPRODUCIBILITY -->
+      <section class="slide" data-chap="6">
+        <div class="slide-head">
+          <div>
+            <div class="kicker">Chapter 07 &middot; References &amp; Reproducibility</div>
+            <h2>Bibliography ([1]&ndash;[11]) &amp; Verified Artifacts</h2>
+            <p class="subhead">All 11 load-bearing IEEE citations and 100% deterministic offline reproduction pipeline.</p>
+          </div>
+          <span class="badge b-teal">10/10 Unit Tests Pass</span>
+        </div>
+
+        <div class="grid" style="grid-template-rows: 1fr auto; gap:12px;">
+          <div class="card" style="padding:14px 18px; justify-content:center;">
+            <div class="ref-grid">
+              <div class="ref-item"><span class="ref-num">[1]</span>Patki, Wedge, Veeramachaneni, <em>The Synthetic Data Vault</em>, IEEE DSAA, 2016.</div>
+              <div class="ref-item"><span class="ref-num">[2]</span>Zhang et al., <em>PrivBayes: Private Data Release via Bayesian Networks</em>, ACM TODS, 2017.</div>
+              <div class="ref-item"><span class="ref-num">[3]</span>Xu et al., <em>Modeling Tabular Data using Conditional GAN (CTGAN/TVAE)</em>, NeurIPS, 2019.</div>
+              <div class="ref-item"><span class="ref-num">[4]</span>Borisov et al., <em>Language Models are Realistic Tabular Data Generators (GReaT)</em>, ICLR, 2023.</div>
+              <div class="ref-item"><span class="ref-num">[5]</span>Seedat et al., <em>Curated LLM for Tabular Augmentation in Low-Data Regimes</em>, ICML, 2024.</div>
+              <div class="ref-item"><span class="ref-num">[6]</span>Argyle et al., <em>Out of One, Many: Using LMs to Simulate Human Samples</em>, Polit. Anal., 2023.</div>
+              <div class="ref-item"><span class="ref-num">[7]</span>Bisbee et al., <em>Synthetic Replacements for Human Survey Data?</em>, Polit. Anal., 2024.</div>
+              <div class="ref-item"><span class="ref-num">[8]</span>Ge et al., <em>Scaling Synthetic Data Creation with 1B Personas (Persona Hub)</em>, arXiv, 2024.</div>
+              <div class="ref-item"><span class="ref-num">[9]</span>Hegselmann et al., <em>TabLLM: Few-Shot Classification of Tabular Data</em>, AISTATS, 2023.</div>
+              <div class="ref-item"><span class="ref-num">[10]</span>Peeperkorn et al., <em>Is Temperature the Creativity Parameter of LLMs?</em>, ICCC, 2024.</div>
+              <div class="ref-item" style="grid-column:span 2;"><span class="ref-num">[11]</span>Brier, <em>Verification of Forecasts Expressed in Terms of Probability</em>, Monthly Weather Review, 1950.</div>
+            </div>
+          </div>
+
+          <div class="card soft-navy" style="padding:13px 20px; flex-direction:row; align-items:center; justify-content:space-between; gap:16px;">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#93c5fd;">GitHub Repository (Branch: final)</div>
+              <div style="font-family:var(--mono); font-size:12px; margin-top:2px;">github.com/M-AmmarBaig/AI_Project_SynthOrNoSynth</div>
+            </div>
+            <div style="font-family:var(--mono); font-size:11px; color:#cbd5e1; text-align:right; line-height:1.5;">
+              python -m unittest discover -s tests -v<br/>
+              python -m src.analysis.evaluate_part_a &nbsp;|&nbsp; src.experiments.part_b_n40 --score-only
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="footer">
+      <div>Use <strong>&larr; / &rarr;</strong> or <strong>Space</strong> to navigate &middot; <strong>F</strong> Fullscreen &middot; <strong>R</strong> Replay chart &middot; <strong>Ctrl+P</strong> PDF</div>
+      <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn">&larr; Prev</button>
+        <span class="slide-counter" id="slideCounter">01 / 13</span>
+        <button class="nav-btn" id="nextBtn">Next &rarr;</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const chapBtns = Array.from(document.querySelectorAll('.chap-pill'));
+  const progressFill = document.getElementById('progressFill');
+  const counter = document.getElementById('slideCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let idx = 0;
+  let partADom = 'marketing';
+  let partBView = 'mkt';
+
+  /* ---------- DATA (100% grounded in report/tables/*.csv) ---------- */
+  const PART_A = {
+    marketing: {
+      real: 0.795,
+      note: '<strong>Marketing takeaway:</strong> Nemotron R1 (0.709) &amp; GPT-6 R2 (0.708) edge classical TVAE (0.702) in linear AUC, yet Copula &amp; TVAE retain far tighter Brier (0.108&ndash;0.110), 2&ndash;4&times; lower correlation error, and 3&ndash;15&times; lower |VR&minus;1|.',
+      bars: [
+        { name: 'Real Matched-N', val: 0.795, color: '#475569' },
+        { name: 'Nemotron 3U (R1)', val: 0.709, color: '#2563eb' },
+        { name: 'GPT-6 (R2 Few)', val: 0.708, color: '#2563eb' },
+        { name: 'Deep TVAE', val: 0.702, color: '#0d9488' },
+        { name: 'GPT-6 (R1 Zero)', val: 0.695, color: '#3b82f6' },
+        { name: 'Nemotron 3U (R2)', val: 0.685, color: '#3b82f6' },
+        { name: 'Gaussian Copula', val: 0.668, color: '#0d9488' },
+        { name: 'Stratified*', val: 0.656, color: '#d97706' },
+        { name: 'Qwen3.8-Max (R1)', val: 0.636, color: '#6366f1' },
+        { name: 'Bayesian Network', val: 0.602, color: '#0d9488' },
+        { name: 'Qwen3.8-Max (R2)', val: 0.448, color: '#dc2626' },
+      ],
+      table: [
+        { name: 'Gaussian Copula', brier: '0.108', ks: '0.960', corr: '1.98', vr: '0.040', cls: 'hl-teal' },
+        { name: 'Deep TVAE', brier: '0.110', ks: '0.907', corr: '1.92', vr: '0.114', cls: 'hl-teal' },
+        { name: 'Bayesian Network', brier: '0.124', ks: '0.967', corr: '2.07', vr: '0.053', cls: '' },
+        { name: 'GPT-6 (R2 Few)', brier: '0.140', ks: '0.828', corr: '5.25', vr: '0.249', cls: 'hl-blue' },
+        { name: 'Nemotron 3U (R1)', brier: '0.147', ks: '0.736', corr: '8.44', vr: '0.317', cls: '' },
+        { name: 'Qwen3.8-Max (R2)', brier: '0.138', ks: '0.780', corr: '6.26', vr: '0.590', cls: 'hl-coral' },
+      ]
+    },
+    airline: {
+      real: 0.932,
+      note: '<strong>Airline takeaway:</strong> Bayesian Network dominates overall (0.920 LR, 0.938 RF, Brier 0.117). Zero-shot Qwen3.8-Max R1 (0.902) ties Copula (0.899) without seeing a single real row, while Qwen R2 falls to 0.755.',
+      bars: [
+        { name: 'Real Matched-N', val: 0.932, color: '#475569' },
+        { name: 'Bayesian Network', val: 0.920, color: '#0d9488' },
+        { name: 'Qwen3.8-Max (R1)', val: 0.902, color: '#2563eb' },
+        { name: 'Gaussian Copula', val: 0.899, color: '#0d9488' },
+        { name: 'Deep TVAE', val: 0.888, color: '#0d9488' },
+        { name: 'GPT-6 (R2 Few)', val: 0.887, color: '#2563eb' },
+        { name: 'GPT-6 (R1 Zero)', val: 0.868, color: '#3b82f6' },
+        { name: 'Nemotron 3U (R1)', val: 0.759, color: '#6366f1' },
+        { name: 'Qwen3.8-Max (R2)', val: 0.755, color: '#dc2626' },
+        { name: 'Nemotron 3U (R2)', val: 0.753, color: '#6366f1' },
+        { name: 'Stratified*', val: 0.748, color: '#d97706' },
+      ],
+      table: [
+        { name: 'Bayesian Network', brier: '0.117', ks: '0.962', corr: '1.24', vr: '0.064', cls: 'hl-teal' },
+        { name: 'Gaussian Copula', brier: '0.132', ks: '0.961', corr: '1.12', vr: '0.022', cls: 'hl-teal' },
+        { name: 'Deep TVAE', brier: '0.128', ks: '0.840', corr: '1.18', vr: '0.244', cls: '' },
+        { name: 'Qwen3.8-Max (R1)', brier: '0.192', ks: '0.860', corr: '2.51', vr: '0.276', cls: 'hl-blue' },
+        { name: 'GPT-6 (R2 Few)', brier: '0.141', ks: '0.829', corr: '2.89', vr: '0.212', cls: 'hl-blue' },
+        { name: 'Nemotron 3U (R1)', brier: '0.233', ks: '0.822', corr: '7.61', vr: '0.305', cls: 'hl-coral' },
+      ]
+    }
+  };
+
+  function renderPartA(dom) {
+    const d = PART_A[dom];
+    document.getElementById('partAChartTitle').textContent = `Downstream TSTR Logistic ROC-AUC (${dom === 'marketing' ? 'Marketing' : 'Airline'})`;
+    document.getElementById('partARealBadge').textContent = `Real Ceiling: ${d.real.toFixed(3)}`;
+    document.getElementById('partANote').innerHTML = d.note;
+
+    const barsEl = document.getElementById('partABars');
+    barsEl.innerHTML = d.bars.map(b => `
+      <div class="bar-row">
+        <div class="bar-name">${b.name}</div>
+        <div class="bar-track"><div class="bar-fill" data-w="${(b.val * 100).toFixed(1)}" style="background:${b.color};"></div></div>
+        <div class="bar-val">${b.val.toFixed(3)}</div>
+      </div>`).join('');
+
+    const tbody = document.querySelector('#partATable tbody');
+    tbody.innerHTML = d.table.map(r => `
+      <tr class="${r.cls}"><td>${r.name}</td><td class="num">${r.brier}</td><td class="num">${r.ks}</td><td class="num">${r.corr}</td><td class="num">${r.vr}</td></tr>
+    `).join('');
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        barsEl.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+      }, 45);
+    });
+  }
+
+  /* ---------- SLIDE 6: ANIMATED DUMBBELL SVG ---------- */
+  function renderDumbbell() {
+    const svg = document.getElementById('dumbbellSvg');
+    const rows = [
+      { name: 'Real Matched-N', demo: 0.691, full: 0.795, lift: '+0.104', col: '#475569' },
+      { name: 'Gaussian Copula', demo: 0.511, full: 0.668, lift: '+0.157', col: '#0d9488' },
+      { name: 'Deep TVAE', demo: 0.585, full: 0.702, lift: '+0.117', col: '#0d9488' },
+      { name: 'GPT-6 (R1 Zero)', demo: 0.620, full: 0.695, lift: '+0.075', col: '#2563eb' },
+      { name: 'Nemotron 3U (R1)', demo: 0.669, full: 0.709, lift: '+0.040', col: '#2563eb' },
+      { name: 'GPT-6 (R2 Few)', demo: 0.690, full: 0.708, lift: '+0.018', col: '#d97706' },
+      { name: 'Stratified*', demo: 0.649, full: 0.656, lift: '+0.007', col: '#94a3b8' },
+      { name: 'Nemotron 3U (R2)', demo: 0.691, full: 0.685, lift: '−0.006', col: '#dc2626' },
+      { name: 'Qwen3.8-Max (R2)', demo: 0.667, full: 0.448, lift: '−0.219', col: '#dc2626' },
+    ];
+    const xMin = 0.40, xMax = 0.84, xL = 148, xR = 545;
+    const sx = v => xL + ((v - xMin) / (xMax - xMin)) * (xR - xL);
+    let html = '';
+    [0.45, 0.55, 0.65, 0.75, 0.80].forEach(t => {
+      const x = sx(t);
+      html += `<line x1="${x}" y1="14" x2="${x}" y2="334" stroke="#e2e8f0" stroke-width="1"/>`;
+      html += `<text x="${x}" y="352" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">${t.toFixed(2)}</text>`;
+    });
+    rows.forEach((r, i) => {
+      const y = 32 + i * 35;
+      const xd = sx(r.demo), xf = sx(r.full);
+      if (i % 2 === 0) html += `<rect x="4" y="${y - 14}" width="632" height="28" rx="8" fill="#f8fafc"/>`;
+      html += `<text x="14" y="${y + 4}" font-size="11.5" font-weight="${i === 0 || i === 8 ? '700' : '600'}" fill="${i === 8 ? '#b91c1c' : '#334155'}">${r.name}</text>`;
+      html += `<line class="anim-line" data-x2="${xf}" x1="${xd}" y1="${y}" x2="${xd}" y2="${y}" stroke="${r.col}" stroke-width="4" stroke-linecap="round"/>`;
+      html += `<circle cx="${xd}" cy="${y}" r="5.5" fill="#ffffff" stroke="#64748b" stroke-width="2"/>`;
+      html += `<circle class="anim-dot" data-cx="${xf}" cx="${xd}" cy="${y}" r="6.5" fill="${r.col}"/>`;
+      html += `<text x="626" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="700" font-family="monospace" fill="${r.lift.startsWith('−') ? '#dc2626' : '#0f766e'}">${r.lift}</text>`;
+    });
+    html += `<circle cx="155" cy="10" r="4.5" fill="#ffffff" stroke="#64748b" stroke-width="2"/><text x="165" y="13" font-size="10.5" fill="#64748b">Demographics Only</text>`;
+    html += `<circle cx="300" cy="10" r="5" fill="#0d9488"/><text x="310" y="13" font-size="10.5" fill="#334155">+12 Behavioral Columns (Lift shown right)</text>`;
+    svg.innerHTML = html;
+
+    requestAnimationFrame(() => setTimeout(() => {
+      svg.querySelectorAll('.anim-line').forEach(l => l.setAttribute('x2', l.dataset.x2));
+      svg.querySelectorAll('.anim-dot').forEach(c => c.setAttribute('cx', c.dataset.cx));
+    }, 60));
+  }
+
+  /* ---------- SLIDE 7: TEMPERATURE ANIMATED COMPARISON ---------- */
+  function renderTemp() {
+    const svg = document.getElementById('tempSvg');
+    const metrics = [
+      { label: 'Mkt: 2D Corr Err (↓)', v07: 8.43, v02: 9.77, max: 11, fmt: v => v.toFixed(2), bad: true },
+      { label: 'Mkt: Prev Err % (↓)', v07: 24.9, v02: 32.9, max: 38, fmt: v => v.toFixed(1) + '%', bad: true },
+      { label: 'Air: Brier Error (↓)', v07: 0.234, v02: 0.422, max: 0.48, fmt: v => v.toFixed(3), bad: true },
+      { label: 'Air: Prev Err % (↓)', v07: 7.7, v02: 21.7, max: 26, fmt: v => v.toFixed(1) + '%', bad: true },
+      { label: 'Mkt: TSTR AUC (↑)', v07: 0.698, v02: 0.646, max: 0.85, fmt: v => v.toFixed(3), bad: true },
+    ];
+    let html = `
+      <rect x="16" y="4" width="12" height="12" rx="3" fill="#2563eb"/><text x="34" y="14" font-size="11.5" font-weight="700" fill="#1e3a5f">T = 0.7 (Baseline)</text>
+      <rect x="180" y="4" width="12" height="12" rx="3" fill="#dc2626"/><text x="198" y="14" font-size="11.5" font-weight="700" fill="#991b1b">T = 0.2 (Worse on all 5 below)</text>
+    `;
+    metrics.forEach((m, i) => {
+      const y = 42 + i * 62;
+      const w07 = (m.v07 / m.max) * 350;
+      const w02 = (m.v02 / m.max) * 350;
+      html += `<text x="16" y="${y}" font-size="12" font-weight="700" fill="#334155">${m.label}</text>`;
+      html += `<rect x="16" y="${y + 8}" width="350" height="14" rx="7" fill="#f1f5f9"/>`;
+      html += `<rect class="anim-bar" data-w="${w07}" x="16" y="${y + 8}" width="0" height="14" rx="7" fill="#2563eb"/>`;
+      html += `<text x="${24 + w07}" y="${y + 19}" font-size="11" font-family="monospace" font-weight="700" fill="#1d4ed8">${m.fmt(m.v07)}</text>`;
+
+      html += `<rect x="16" y="${y + 26}" width="350" height="14" rx="7" fill="#fef2f2"/>`;
+      html += `<rect class="anim-bar" data-w="${w02}" x="16" y="${y + 26}" width="0" height="14" rx="7" fill="#dc2626"/>`;
+      html += `<text x="${24 + w02}" y="${y + 37}" font-size="11" font-family="monospace" font-weight="700" fill="#b91c1c">${m.fmt(m.v02)}</text>`;
+    });
+    svg.innerHTML = html;
+    requestAnimationFrame(() => setTimeout(() => {
+      svg.querySelectorAll('.anim-bar').forEach(r => r.setAttribute('width', r.dataset.w));
+    }, 60));
+  }
+
+  /* ---------- SLIDE 8: QWEN HYPERPLANE VECTOR ROTATION ---------- */
+  function renderVector() {
+    const svg = document.getElementById('vectorSvg');
+    const cx = 195, cy = 205, R = 128;
+    const pt = cos => {
+      const ang = Math.acos(Math.max(-1, Math.min(1, cos)));
+      return { x: cx + R * Math.cos(ang), y: cy - R * Math.sin(ang) };
+    };
+    const pReal = { x: cx + R, y: cy };
+    const pGpt2 = pt(0.22);
+    const pQ1 = pt(0.44);
+    const pQ2 = pt(-0.15);
+
+    svg.innerHTML = `
+      <path d="M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+      <line x1="${cx - R - 10}" y1="${cy}" x2="${cx + R + 16}" y2="${cy}" stroke="#cbd5e1" stroke-width="1.5"/>
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R - 16}" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.5"/>
+      <text x="${cx + R + 18}" y="${cy + 4}" font-size="11" font-weight="700" fill="#0f766e">+1.0 (Real)</text>
+      <text x="${cx}" y="${cy - R - 22}" text-anchor="middle" font-size="10.5" fill="#64748b">0.0 (Orthogonal)</text>
+      <text x="${cx - R - 8}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">−1.0 (Inverted)</text>
+
+      <!-- Real reference arrow -->
+      <line x1="${cx}" y1="${cy}" x2="${pReal.x}" y2="${pReal.y}" stroke="#0d9488" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${pReal.x}" cy="${pReal.y}" r="5" fill="#0d9488"/>
+
+      <!-- GPT-6 R2 arrow -->
+      <line class="anim-line" data-x2="${pGpt2.x}" data-y2="${pGpt2.y}" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+      <circle class="anim-dot" data-cx="${pGpt2.x}" data-cy="${pGpt2.y}" cx="${cx}" cy="${cy}" r="5.5" fill="#2563eb"/>
+      <text x="${pGpt2.x + 8}" y="${pGpt2.y - 6}" font-size="11.5" font-weight="700" fill="#1d4ed8">GPT-6 R2 (+0.22)</text>
+
+      <!-- Qwen R1 reference dashed -->
+      <line x1="${cx}" y1="${cy}" x2="${pQ1.x}" y2="${pQ1.y}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="2.2"/>
+      <circle cx="${pQ1.x}" cy="${pQ1.y}" r="4.5" fill="#94a3b8"/>
+      <text x="${pQ1.x + 8}" y="${pQ1.y - 4}" font-size="10.5" font-weight="600" fill="#64748b">Qwen R1 (+0.44)</text>
+
+      <!-- Qwen R2 inverted arrow (animates from Qwen R1 -> Qwen R2!) -->
+      <line id="qInvLine" class="anim-line" data-x2="${pQ2.x}" data-y2="${pQ2.y}" x1="${cx}" y1="${cy}" x2="${pQ1.x}" y2="${pQ1.y}" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+      <circle id="qInvDot" class="anim-dot" data-cx="${pQ2.x}" data-cy="${pQ2.y}" cx="${pQ1.x}" cy="${pQ1.y}" r="6.5" fill="#dc2626"/>
+      <text x="${pQ2.x - 12}" y="${pQ2.y - 12}" text-anchor="end" font-size="12" font-weight="800" fill="#b91c1c">Qwen R2 (−0.15!)</text>
+
+      <rect x="20" y="246" width="380" height="72" rx="12" fill="#ffffff" stroke="#fecaca"/>
+      <text x="36" y="270" font-size="12" font-weight="700" fill="#991b1b">Decision Boundary Crosses Zero (98.6&deg;)</text>
+      <text x="36" y="290" font-size="11.2" fill="#475569">Adding 75 persona archetypes flips Marketing LR weights</text>
+      <text x="36" y="306" font-size="11.2" fill="#475569">past orthogonal, driving AUC below random chance (0.448).</text>
+    `;
+    requestAnimationFrame(() => setTimeout(() => {
+      svg.querySelectorAll('.anim-line').forEach(l => {
+        l.setAttribute('x2', l.dataset.x2);
+        l.setAttribute('y2', l.dataset.y2);
+      });
+      svg.querySelectorAll('.anim-dot').forEach(c => {
+        c.setAttribute('cx', c.dataset.cx);
+        c.setAttribute('cy', c.dataset.cy);
+      });
+    }, 90));
+  }
+
+  /* ---------- SLIDE 9: DISPERSION BARS ---------- */
+  function renderDispersion() {
+    const items = [
+      { name: 'Gaussian Copula', val: 0.040, col: '#0d9488' },
+      { name: 'Real Matched-N', val: 0.042, col: '#475569' },
+      { name: 'Bayesian Network', val: 0.053, col: '#0d9488' },
+      { name: 'Deep TVAE', val: 0.114, col: '#0d9488' },
+      { name: 'GPT-6 (R1 Zero)', val: 0.117, col: '#2563eb' },
+      { name: 'GPT-6 (R2 Few)', val: 0.249, col: '#3b82f6' },
+      { name: 'Nemotron 3U (R1)', val: 0.317, col: '#d97706' },
+      { name: 'Qwen3.8-Max (R1)', val: 0.533, col: '#dc2626' },
+      { name: 'Qwen3.8-Max (R2)', val: 0.590, col: '#b91c1c' },
+    ];
+    const el = document.getElementById('dispBars');
+    el.innerHTML = items.map(b => `
+      <div class="bar-row">
+        <div class="bar-name">${b.name}</div>
+        <div class="bar-track"><div class="bar-fill" data-w="${((b.val / 0.64) * 100).toFixed(1)}" style="background:${b.col};"></div></div>
+        <div class="bar-val">${b.val.toFixed(3)}</div>
+      </div>`).join('');
+    requestAnimationFrame(() => setTimeout(() => {
+      el.querySelectorAll('.bar-fill').forEach(x => { x.style.width = x.dataset.w + '%'; });
+    }, 55));
+  }
+
+  /* ---------- SLIDE 10: PART B ANIMATED CHART ---------- */
+  function renderPartB(view) {
+    const svg = document.getElementById('partBSvg');
+    const title = document.getElementById('partBChartTitle');
+    const badge = document.getElementById('partBChartBadge');
+
+    if (view === 'mkt') {
+      title.textContent = 'Marketing Brier Score (↓ Better): 6 Demos vs. +12 Behavioral (N = 40)';
+      badge.textContent = 'Base Rate = 0.1102';
+      const groups = [
+        { name: 'Real LR', demo: 0.1295, full: 0.0977, col: '#0d9488' },
+        { name: 'Real RF', demo: 0.1347, full: 0.0793, col: '#0f766e' },
+        { name: 'GPT-6.2', demo: 0.1151, full: 0.0797, col: '#2563eb' },
+        { name: 'Qwen3.8', demo: 0.1596, full: 0.1004, col: '#7c3aed' },
+      ];
+      const maxY = 0.185, yTop = 36, yBot = 298;
+      const sy = v => yBot - (v / maxY) * (yBot - yTop);
+      const yBase = sy(0.1102);
+
+      let html = `
+        <rect x="52" y="8" width="12" height="12" rx="3" fill="#cbd5e1"/><text x="70" y="18" font-size="11" font-weight="600" fill="#64748b">6 Demographics Only</text>
+        <rect x="220" y="8" width="12" height="12" rx="3" fill="#2563eb"/><text x="238" y="18" font-size="11" font-weight="700" fill="#1e3a5f">+12 Behavioral Features</text>
+        <line x1="48" y1="${yBase}" x2="576" y2="${yBase}" stroke="#dc2626" stroke-dasharray="6 4" stroke-width="1.8"/>
+        <text x="574" y="${yBase - 6}" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">Base Rate (0.1102) — Beat This ↓</text>
+      `;
+      [0, 0.05, 0.10, 0.15].forEach(t => {
+        const y = sy(t);
+        html += `<line x1="48" y1="${y}" x2="576" y2="${y}" stroke="#f1f5f9" stroke-width="1"/>`;
+        html += `<text x="40" y="${y + 4}" text-anchor="end" font-size="10.5" font-family="monospace" fill="#64748b">${t.toFixed(2)}</text>`;
+      });
+      groups.forEach((g, i) => {
+        const gx = 92 + i * 124;
+        const hd = yBot - sy(g.demo), hf = yBot - sy(g.full);
+        html += `<rect class="anim-bar" data-y="${sy(g.demo)}" data-h="${hd}" x="${gx}" y="${yBot}" width="38" height="0" rx="7" fill="#cbd5e1"/>`;
+        html += `<text x="${gx + 19}" y="${sy(g.demo) - 6}" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#64748b">${g.demo.toFixed(3)}</text>`;
+
+        html += `<rect class="anim-bar" data-y="${sy(g.full)}" data-h="${hf}" x="${gx + 44}" y="${yBot}" width="38" height="0" rx="7" fill="${g.col}"/>`;
+        html += `<text x="${gx + 63}" y="${sy(g.full) - 6}" text-anchor="middle" font-size="11" font-family="monospace" font-weight="800" fill="${g.col}">${g.full.toFixed(3)}</text>`;
+        html += `<text x="${gx + 41}" y="322" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${g.name}</text>`;
+      });
+      svg.innerHTML = html;
+      requestAnimationFrame(() => setTimeout(() => {
+        svg.querySelectorAll('.anim-bar').forEach(r => {
+          r.setAttribute('y', r.dataset.y);
+          r.setAttribute('height', r.dataset.h);
+        });
+      }, 55));
+    } else if (view === 'air') {
+      title.textContent = 'Airline Full Behavioral Benchmark (N = 40, 16 Features, 0 Web Sources)';
+      badge.textContent = 'Base Rate = 0.2444';
+      const rows = [
+        { name: 'Constant Base Rate', v: 0.2444, auc: '0.500', col: '#94a3b8' },
+        { name: 'Qwen3.8-Max (0 Src)', v: 0.1647, auc: '0.844', col: '#7c3aed' },
+        { name: 'GPT-6.2 (Zero-Shot)', v: 0.0937, auc: '0.959', col: '#2563eb' },
+        { name: 'Real LR (Supervised)', v: 0.0851, auc: '0.972', col: '#0d9488' },
+        { name: 'Real RF (Supervised)', v: 0.0566, auc: '0.967', col: '#0f766e' },
+      ];
+      let html = '';
+      rows.forEach((r, i) => {
+        const y = 38 + i * 62;
+        const w = (r.v / 0.28) * 355;
+        html += `<text x="14" y="${y + 18}" font-size="12.5" font-weight="700" fill="#1e293b">${r.name}</text>`;
+        html += `<rect x="172" y="${y + 2}" width="355" height="24" rx="12" fill="#f1f5f9"/>`;
+        html += `<rect class="anim-bar" data-w="${w}" x="172" y="${y + 2}" width="0" height="24" rx="12" fill="${r.col}"/>`;
+        html += `<text x="${182 + w}" y="${y + 18}" font-size="11.5" font-family="monospace" font-weight="700" fill="${r.col}">${r.v.toFixed(4)} (AUC ${r.auc})</text>`;
+      });
+      svg.innerHTML = html;
+      requestAnimationFrame(() => setTimeout(() => {
+        svg.querySelectorAll('.anim-bar').forEach(r => r.setAttribute('width', r.dataset.w));
+      }, 55));
+    } else {
+      title.textContent = 'Exploratory Multi-Model Pilot (N = 10; Includes Nemotron 3 Ultra)';
+      badge.textContent = 'Mkt Base 0.093 | Air Base 0.281';
+      const rows = [
+        { name: 'Air: GPT-6 (15 cols)', v: 0.1583, tag: '+43.7% Skill', col: '#2563eb' },
+        { name: 'Air: Nemotron 3U', v: 0.2295, tag: '+18.4% Skill', col: '#3b82f6' },
+        { name: 'Air: Qwen3.8-Max', v: 0.3049, tag: '−8.4% Skill', col: '#dc2626' },
+        { name: 'Mkt: GPT-6 (6 demos)', v: 0.0859, tag: '+7.6% Skill', col: '#0d9488' },
+        { name: 'Mkt: Nemotron 3U', v: 0.2394, tag: '+0.42 bias', col: '#dc2626' },
+        { name: 'Mkt: Qwen3.8 (126 src*)', v: 0.2762, tag: '+0.44 bias', col: '#b91c1c' },
+      ];
+      let html = '';
+      rows.forEach((r, i) => {
+        const y = 26 + i * 52;
+        const w = (r.v / 0.34) * 330;
+        html += `<text x="12" y="${y + 16}" font-size="12" font-weight="600" fill="#1e293b">${r.name}</text>`;
+        html += `<rect x="182" y="${y + 2}" width="330" height="20" rx="10" fill="#f1f5f9"/>`;
+        html += `<rect class="anim-bar" data-w="${w}" x="182" y="${y + 2}" width="0" height="20" rx="10" fill="${r.col}"/>`;
+        html += `<text x="${190 + w}" y="${y + 16}" font-size="11" font-family="monospace" font-weight="700" fill="${r.col}">${r.v.toFixed(3)} (${r.tag})</text>`;
+      });
+      svg.innerHTML = html;
+      requestAnimationFrame(() => setTimeout(() => {
+        svg.querySelectorAll('.anim-bar').forEach(r => r.setAttribute('width', r.dataset.w));
+      }, 55));
+    }
+  }
+
+  /* ---------- NAVIGATION & LIFECYCLE ---------- */
+  function triggerSlideAnimations(i) {
+    if (i === 4) renderPartA(partADom);
+    if (i === 5) renderDumbbell();
+    if (i === 6) renderTemp();
+    if (i === 7) renderVector();
+    if (i === 8) renderDispersion();
+    if (i === 9) renderPartB(partBView);
+  }
+
+  function go(newIdx) {
+    idx = Math.max(0, Math.min(slides.length - 1, newIdx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+
+    const activeChap = Number(slides[idx].dataset.chap);
+    chapBtns.forEach(btn => {
+      const c = Number(btn.dataset.chap);
+      btn.classList.toggle('active', c === activeChap);
+      btn.classList.toggle('passed', c < activeChap);
+    });
+
+    progressFill.style.width = (((idx + 1) / slides.length) * 100).toFixed(2) + '%';
+    counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${slides.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    triggerSlideAnimations(idx);
+  }
+
+  prevBtn.addEventListener('click', () => go(idx - 1));
+  nextBtn.addEventListener('click', () => go(idx + 1));
+  chapBtns.forEach(btn => btn.addEventListener('click', () => go(Number(btn.dataset.slide))));
+
+  document.getElementById('partAToggle').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    partADom = b.dataset.dom;
+    e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderPartA(partADom);
+  });
+
+  document.getElementById('partBToggle').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    partBView = b.dataset.view;
+    e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderPartB(partBView);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'r' || e.key === 'R') triggerSlideAnimations(idx);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  // Render initial animated content cleanly for print mode too
+  go(0);
+})();
+</script>
+</body>
+</html>
